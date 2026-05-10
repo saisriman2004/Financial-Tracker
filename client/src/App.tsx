@@ -5,15 +5,19 @@ import { Toaster } from 'react-hot-toast';
 
 import Layout from './components/layout/Layout';
 
-// Placeholders for Pages
-const LandingPage = () => <div className="p-10 text-center text-2xl">Landing Page</div>;
-const LoginPage = () => <div className="p-10 text-center text-2xl">Login Page</div>;
-const SignupPage = () => <div className="p-10 text-center text-2xl">Signup Page</div>;
-const DashboardPage = () => <div className="p-10 text-center text-2xl">Dashboard Page</div>;
-const TransactionsPage = () => <div className="p-10 text-center text-2xl">Transactions Page</div>;
+import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
+import SignupPage from './pages/SignupPage';
+
+import DashboardPage from './pages/DashboardPage';
+import TransactionsPage from './pages/TransactionsPage';
+import BudgetsPage from './pages/BudgetsPage';
+import SavingsGoalsPage from './pages/SavingsGoalsPage';
+
+// Placeholders for remaining Pages
 const SettingsPage = () => <div className="p-10 text-center text-2xl">Settings Page</div>;
 
-const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
   if (loading) return <div>Loading...</div>;
   if (!user) return <Navigate to="/login" replace />;
@@ -39,8 +43,8 @@ function App() {
         >
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/transactions" element={<TransactionsPage />} />
-          <Route path="/budgets" element={<div>Budgets</div>} />
-          <Route path="/goals" element={<div>Goals</div>} />
+          <Route path="/budgets" element={<BudgetsPage />} />
+          <Route path="/goals" element={<SavingsGoalsPage />} />
           <Route path="/portfolio" element={<div>Portfolio</div>} />
           <Route path="/watchlist" element={<div>Watchlist</div>} />
           <Route path="/reports" element={<div>Reports</div>} />
