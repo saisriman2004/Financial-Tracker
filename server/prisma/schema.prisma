@@ -14,9 +14,55 @@ model User {
   passwordHash String
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
-  transactions Transaction[]
-  budgets      Budget[]
-  savingsGoals SavingsGoal[]
+  transactions  Transaction[]
+  budgets       Budget[]
+  savingsGoals  SavingsGoal[]
+  holdings      PortfolioHolding[]
+  portfolioTxns PortfolioTransaction[]
+  watchlist     WatchlistItem[]
+}
+
+model PortfolioHolding {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  symbol          String
+  assetName       String
+  assetType       String
+  quantity        Float
+  averageBuyPrice Float
+  currentPrice    Float
+  currency        String   @default("USD")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model PortfolioTransaction {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // BUY or SELL
+  symbol    String
+  quantity  Float
+  price     Float
+  fees      Float    @default(0)
+  date      DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WatchlistItem {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  symbol         String
+  assetName      String
+  assetType      String
+  targetBuyPrice Float?
+  currentPrice   Float
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 model Budget {
