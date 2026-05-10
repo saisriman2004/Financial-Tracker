@@ -1,0 +1,124 @@
+import { Response } from 'express';
+import { prisma } from '../prisma/client';
+import { AuthRequest } from '../middleware/authMiddleware';
+
+export const getTransactions = async (req: AuthRequest, res: Response) => {
+  try {
+    const transactions = await prisma.transaction.findMany({
+      where: { userId: req.user!.id },
+      orderBy: { date: 'desc' },
+    });
+    res.status(200).json(transactions);
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const createTransaction = async (req: AuthRequest, res: Response) => {
+  try {
+    const { type, amount, category, description, date } = req.body;
+
+    if (!type || !amount || !category || !date) {
+      return res.status(400).json({ message: 'Please provide all required fields' });
+    }
+
+    const transaction = await prisma.transaction.create({
+      data: {
+        userId: req.user!.id,
+        type,
+        amount: parseFloat(amount),
+        category,
+        description,
+        date: new Date(date),
+      },
+    });
+
+    res.status(201).json(transaction);
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const updateTransaction = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { type, amount, category, description, date } = req.body;
+
+    const transaction = await prisma.transaction.findUnique({
+      where: { id },
+    });
+
+    if (!transaction) {
+      return res.status(404).json({ message: 'Transaction not found' });
+    }
+
+    if (transaction.userId !== req.user!.id) {
+      return res.status(401).json({ message: 'User not authorized' });
+    }
+
+    const updatedTransaction = await prisma.transaction.update({
+      where: { id },
+      data: {
+        type: type || transaction.type,
+        amount: amount ? parseFloat(amount) : transaction.amount,
+        category: category || transaction.category,
+        description: description !== undefined ? description : transaction.description,
+        date: date ? new Date(date) : transaction.date,
+      },
+    });
+
+    res.status(200).json(updatedTransaction);
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const deleteTransaction = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const transaction = await prisma.transaction.findUnique({
+      where: { id },
+    });
+
+    if (!transaction) {
+      return res.status(404).json({ message: 'Transaction not found' });
+    }
+
+    if (transaction.userId !== req.user!.id) {
+      return res.status(401).json({ message: 'User not authorized' });
+    }
+
+    await prisma.transaction.delete({
+      where: { id },
+    });
+
+    res.status(200).json({ id });
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const getTransactionSummary = async (req: AuthRequest, res: Response) => {
+  try {
+    const transactions = await prisma.transaction.findMany({
+      where: { userId: req.user!.id },
+    });
+
+    const income = transactions
+      .filter((t) => t.type === 'INCOME')
+      .reduce((acc, t) => acc + t.amount, 0);
+
+    const expenses = transactions
+      .filter((t) => t.type === 'EXPENSE')
+      .reduce((acc, t) => acc + t.amount, 0);
+
+    res.status(200).json({
+      income,
+      expenses,
+      balance: income - expenses,
+    });
+  } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+};
