@@ -195,11 +195,14 @@ const PortfolioPage = () => {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-            <div className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" onClick={() => setIsModalOpen(false)} />
-            <span className="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
-            <div className="inline-block px-4 pt-5 pb-4 overflow-hidden text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl sm:my-8 sm:align-middle sm:max-w-md sm:w-full sm:p-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            className="absolute inset-0 h-full w-full cursor-default"
+            onClick={() => setIsModalOpen(false)}
+          />
+          <div className="relative z-[101] max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg bg-white p-6 text-left shadow-xl">
               <h3 className="text-lg font-medium leading-6 text-gray-900 mb-5">Add Asset to Portfolio</h3>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
@@ -274,7 +277,6 @@ const PortfolioPage = () => {
                   </button>
                 </div>
               </form>
-            </div>
           </div>
         </div>
       )}
