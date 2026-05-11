@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -9,6 +9,7 @@ import {
   Briefcase,
   Eye,
   BarChart3,
+  FlaskConical,
   Settings,
   LogOut,
   Menu,
@@ -28,6 +29,7 @@ const Layout = () => {
     { name: 'Portfolio', path: '/portfolio', icon: <Briefcase size={20} /> },
     { name: 'Watchlist', path: '/watchlist', icon: <Eye size={20} /> },
     { name: 'Reports', path: '/reports', icon: <BarChart3 size={20} /> },
+    { name: 'Money Lab', path: '/money-lab', icon: <FlaskConical size={20} /> },
   ];
 
   return (
@@ -48,7 +50,7 @@ const Layout = () => {
       >
         <div className="flex items-center justify-between h-16 px-6 bg-slate-950">
           <span className="text-xl font-bold text-emerald-400">FinTrack Pro</span>
-          <button className="lg:hidden" onClick={() => setSidebarOpen(false)}>
+          <button type="button" className="lg:hidden" onClick={() => setSidebarOpen(false)}>
             <X size={24} />
           </button>
         </div>
@@ -82,6 +84,7 @@ const Layout = () => {
               Settings
             </Link>
             <button
+              type="button"
               onClick={logout}
               className="flex items-center w-full px-4 py-3 mt-2 rounded-lg text-rose-400 hover:bg-slate-800 transition-colors"
             >
@@ -98,6 +101,7 @@ const Layout = () => {
         <header className="flex items-center justify-between h-16 px-6 bg-white border-b border-gray-200">
           <div className="flex items-center lg:hidden">
             <button
+              type="button"
               onClick={() => setSidebarOpen(true)}
               className="text-gray-500 hover:text-gray-700 focus:outline-none"
             >

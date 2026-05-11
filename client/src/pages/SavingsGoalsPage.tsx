@@ -88,8 +88,6 @@ const SavingsGoalsPage = () => {
     }
   };
 
-  if (loading) return <div className="p-6">Loading savings goals...</div>;
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -98,6 +96,7 @@ const SavingsGoalsPage = () => {
           <p className="text-gray-500 mt-1">Track your progress towards your financial goals.</p>
         </div>
         <button
+          type="button"
           onClick={() => openModal()}
           className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
         >
@@ -107,7 +106,11 @@ const SavingsGoalsPage = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {goals.length === 0 ? (
+        {loading ? (
+          <div className="col-span-full rounded-xl border border-gray-100 bg-white py-10 text-center text-gray-500 shadow-sm">
+            Loading savings goals...
+          </div>
+        ) : goals.length === 0 ? (
           <div className="col-span-full py-10 text-center bg-white rounded-xl border border-gray-100 shadow-sm">
             <p className="text-gray-500">No savings goals found. Create one to start saving!</p>
           </div>
@@ -131,10 +134,10 @@ const SavingsGoalsPage = () => {
                     </div>
                   </div>
                   <div className="flex space-x-2">
-                    <button onClick={() => openModal(goal)} className="text-gray-400 hover:text-indigo-600">
+                    <button type="button" onClick={() => openModal(goal)} className="text-gray-400 hover:text-indigo-600">
                       <Edit2 size={16} />
                     </button>
-                    <button onClick={() => handleDelete(goal.id)} className="text-gray-400 hover:text-rose-600">
+                    <button type="button" onClick={() => handleDelete(goal.id)} className="text-gray-400 hover:text-rose-600">
                       <Trash2 size={16} />
                     </button>
                   </div>

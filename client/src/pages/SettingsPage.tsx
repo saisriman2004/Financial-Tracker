@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { User, Bell, Shield, Key } from 'lucide-react';
 
 const SettingsPage = () => {
@@ -18,6 +18,7 @@ const SettingsPage = () => {
         <div className="w-full md:w-64 flex-shrink-0">
           <nav className="space-y-1">
             <button
+              type="button"
               onClick={() => setActiveTab('profile')}
               className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
                 activeTab === 'profile'
@@ -29,6 +30,7 @@ const SettingsPage = () => {
               Profile
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('notifications')}
               className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
                 activeTab === 'notifications'
@@ -40,6 +42,7 @@ const SettingsPage = () => {
               Notifications
             </button>
             <button
+              type="button"
               onClick={() => setActiveTab('security')}
               className={`w-full flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
                 activeTab === 'security'

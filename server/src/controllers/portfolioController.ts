@@ -72,7 +72,7 @@ export const addHolding = async (req: AuthRequest, res: Response) => {
 
 export const deleteHolding = async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const holding = await prisma.portfolioHolding.findUnique({ where: { id } });
 
     if (!holding || holding.userId !== req.user!.id) {

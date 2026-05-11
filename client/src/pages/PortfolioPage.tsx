@@ -75,8 +75,6 @@ const PortfolioPage = () => {
     }
   };
 
-  if (loading) return <div className="p-6">Loading portfolio...</div>;
-
   const totalValue = holdings.reduce((sum, h) => sum + h.marketValue, 0);
   const totalCost = holdings.reduce((sum, h) => sum + h.costBasis, 0);
   const totalUnrealized = totalValue - totalCost;
@@ -90,6 +88,7 @@ const PortfolioPage = () => {
           <p className="text-gray-500 mt-1">Track your stocks, ETFs, and crypto.</p>
         </div>
         <button
+          type="button"
           onClick={() => setIsModalOpen(true)}
           className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors"
         >
@@ -123,7 +122,9 @@ const PortfolioPage = () => {
 
       {/* Holdings Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        {holdings.length === 0 ? (
+        {loading ? (
+          <div className="p-10 text-center text-gray-500">Loading portfolio...</div>
+        ) : holdings.length === 0 ? (
           <div className="p-10 text-center">
             <Briefcase className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <p className="text-gray-500">Your portfolio is empty. Add some assets to get started!</p>
@@ -175,6 +176,7 @@ const PortfolioPage = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <button
+                          type="button"
                           onClick={() => handleDelete(holding.id)}
                           className="text-rose-600 hover:text-rose-900 transition-colors"
                           title="Remove holding"
