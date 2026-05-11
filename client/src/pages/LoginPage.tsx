@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
-import { LogIn } from 'lucide-react';
+import { LogIn, Sparkles } from 'lucide-react';
+import axios from 'axios';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
@@ -22,10 +23,17 @@ const LoginPage = () => {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
+
+  const getAuthMessage = (error: unknown) => {
+    if (!axios.isAxiosError(error)) return 'Failed to login';
+    if (!error.response) return 'Cannot reach the API. Make sure the backend is running on port 5001.';
+    return error.response.data?.message || 'Failed to login';
+  };
 
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
@@ -33,11 +41,22 @@ const LoginPage = () => {
       await login(data);
       toast.success('Successfully logged in!');
       navigate('/dashboard');
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to login');
+    } catch (error: unknown) {
+      toast.error(getAuthMessage(error));
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleDemoLogin = async () => {
+    const demoCredentials = {
+      email: 'demo@fintrack.com',
+      password: 'password123',
+    };
+
+    setValue('email', demoCredentials.email);
+    setValue('password', demoCredentials.password);
+    await onSubmit(demoCredentials);
   };
 
   return (
@@ -105,6 +124,18 @@ const LoginPage = () => {
             >
               {isLoading ? 'Signing in...' : 'Sign in'}
             </button>
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={isLoading}
+              className="mt-3 w-full inline-flex items-center justify-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              <Sparkles size={16} />
+              Use demo account
+            </button>
+            <p className="mt-3 text-center text-xs text-gray-500">
+              Demo credentials: demo@fintrack.com / password123
+            </p>
           </div>
         </form>
       </div>

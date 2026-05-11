@@ -73,8 +73,6 @@ const WatchlistPage = () => {
     }
   };
 
-  if (loading) return <div className="p-6">Loading watchlist...</div>;
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -83,6 +81,7 @@ const WatchlistPage = () => {
           <p className="text-gray-500 mt-1">Keep an eye on assets you want to buy.</p>
         </div>
         <button
+          type="button"
           onClick={() => setIsModalOpen(true)}
           className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 transition-colors"
         >
@@ -92,7 +91,9 @@ const WatchlistPage = () => {
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        {watchlist.length === 0 ? (
+        {loading ? (
+          <div className="p-10 text-center text-gray-500">Loading watchlist...</div>
+        ) : watchlist.length === 0 ? (
           <div className="p-10 text-center">
             <Eye className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <p className="text-gray-500">Your watchlist is empty.</p>
@@ -141,6 +142,7 @@ const WatchlistPage = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <button
+                          type="button"
                           onClick={() => handleDelete(item.id)}
                           className="text-rose-600 hover:text-rose-900 transition-colors"
                         >

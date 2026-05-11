@@ -81,7 +81,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
             <h3 className="text-lg font-medium leading-6 text-gray-900">
               {initialData ? 'Edit Transaction' : 'Add Transaction'}
             </h3>
-            <button onClick={onClose} className="text-gray-400 hover:text-gray-500">
+            <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-500">
               <X size={24} />
             </button>
           </div>

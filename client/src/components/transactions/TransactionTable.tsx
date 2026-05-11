@@ -67,12 +67,14 @@ const TransactionTable: React.FC<TransactionTableProps> = ({ transactions, onEdi
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <button
+                  type="button"
                   onClick={() => onEdit(transaction)}
                   className="text-indigo-600 hover:text-indigo-900 mr-4 transition-colors"
                 >
                   <Edit2 size={16} />
                 </button>
                 <button
+                  type="button"
                   onClick={() => onDelete(transaction.id)}
                   className="text-rose-600 hover:text-rose-900 transition-colors"
                 >

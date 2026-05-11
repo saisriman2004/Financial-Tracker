@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { UserPlus } from 'lucide-react';
+import axios from 'axios';
 
 const signupSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters' }),
@@ -28,14 +29,20 @@ const SignupPage = () => {
     resolver: zodResolver(signupSchema),
   });
 
+  const getSignupMessage = (error: unknown) => {
+    if (!axios.isAxiosError(error)) return 'Failed to create account';
+    if (!error.response) return 'Cannot reach the API. Make sure the backend is running on port 5001.';
+    return error.response.data?.message || 'Failed to create account';
+  };
+
   const onSubmit = async (data: SignupFormValues) => {
     setIsLoading(true);
     try {
       await registerUserAuth(data);
       toast.success('Account created successfully!');
       navigate('/dashboard');
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || 'Failed to create account');
+    } catch (error: unknown) {
+      toast.error(getSignupMessage(error));
     } finally {
       setIsLoading(false);
     }

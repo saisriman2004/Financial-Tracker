@@ -39,7 +39,7 @@ export const createBudget = async (req: AuthRequest, res: Response) => {
 
 export const updateBudget = async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const { category, limitAmount, month, year } = req.body;
 
     const budget = await prisma.budget.findUnique({ where: { id } });
@@ -66,7 +66,7 @@ export const updateBudget = async (req: AuthRequest, res: Response) => {
 
 export const deleteBudget = async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const budget = await prisma.budget.findUnique({ where: { id } });
 
     if (!budget || budget.userId !== req.user!.id) {

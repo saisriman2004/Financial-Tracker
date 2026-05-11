@@ -39,7 +39,7 @@ export const createGoal = async (req: AuthRequest, res: Response) => {
 
 export const updateGoal = async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const { title, targetAmount, currentAmount, deadline } = req.body;
 
     const goal = await prisma.savingsGoal.findUnique({ where: { id } });
@@ -66,7 +66,7 @@ export const updateGoal = async (req: AuthRequest, res: Response) => {
 
 export const deleteGoal = async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const goal = await prisma.savingsGoal.findUnique({ where: { id } });
 
     if (!goal || goal.userId !== req.user!.id) {

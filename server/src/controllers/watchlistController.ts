@@ -58,7 +58,7 @@ export const addWatchlistItem = async (req: AuthRequest, res: Response) => {
 
 export const deleteWatchlistItem = async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const item = await prisma.watchlistItem.findUnique({ where: { id } });
 
     if (!item || item.userId !== req.user!.id) {

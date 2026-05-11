@@ -1,22 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../services/api';
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  token: string;
-}
-
-interface AuthContextType {
-  user: User | null;
-  login: (data: any) => Promise<void>;
-  register: (data: any) => Promise<void>;
-  logout: () => void;
-  loading: boolean;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext, LoginPayload, RegisterPayload, User } from './authContextCore';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -30,7 +14,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setUser(parsedUser);
         try {
           await api.get('/auth/me');
-        } catch (error) {
+        } catch {
           localStorage.removeItem('user');
           setUser(null);
         }
@@ -40,14 +24,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     checkAuth();
   }, []);
 
-  const login = async (data: any) => {
-    const response = await api.post('/auth/login', data);
+  const login = async (data: LoginPayload) => {
+    const response = await api.post('/auth/login', {
+      ...data,
+      email: data.email.trim().toLowerCase(),
+    });
     setUser(response.data);
     localStorage.setItem('user', JSON.stringify(response.data));
   };
 
-  const register = async (data: any) => {
-    const response = await api.post('/auth/register', data);
+  const register = async (data: RegisterPayload) => {
+    const response = await api.post('/auth/register', {
+      ...data,
+      email: data.email.trim().toLowerCase(),
+      name: data.name.trim(),
+    });
     setUser(response.data);
     localStorage.setItem('user', JSON.stringify(response.data));
   };
@@ -62,12 +53,4 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 };

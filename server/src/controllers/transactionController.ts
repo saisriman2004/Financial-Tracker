@@ -41,7 +41,7 @@ export const createTransaction = async (req: AuthRequest, res: Response) => {
 
 export const updateTransaction = async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const { type, amount, category, description, date } = req.body;
 
     const transaction = await prisma.transaction.findUnique({
@@ -75,7 +75,7 @@ export const updateTransaction = async (req: AuthRequest, res: Response) => {
 
 export const deleteTransaction = async (req: AuthRequest, res: Response) => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
 
     const transaction = await prisma.transaction.findUnique({
       where: { id },

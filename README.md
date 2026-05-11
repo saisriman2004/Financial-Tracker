@@ -15,6 +15,7 @@ FinTrack Pro is a comprehensive SaaS application designed to help users take con
 *   **Investment Portfolio**: Track stocks, ETFs, and crypto with real-time market value calculations and unrealized gain/loss tracking.
 *   **Watchlist**: Keep an eye on potential assets and set target buy prices.
 *   **Reports & Analytics**: Visualize your financial health with interactive charts.
+*   **Money Lab**: Turn raw transaction history into financial weather, future-self forecasts, recurring leak detection, anomaly radar, budget pacing, and goal autopilot suggestions.
 *   **Responsive UI**: A beautiful, modern interface built with Tailwind CSS that works seamlessly across all devices.
 
 ## Tech Stack 🛠️
@@ -65,9 +66,15 @@ npx prisma generate
 # (Optional) Seed the database with demo data
 npm run seed
 
+# Or do both setup steps at once
+npm run setup:dev
+
 # Start the development server
 npm run dev
 ```
+
+The API runs on `http://localhost:5001` by default. Set `PORT` to override it.
+The seeded demo account is `demo@fintrack.com` with password `password123`.
 
 ### 3. Setup the Frontend
 ```bash
@@ -77,6 +84,8 @@ npm install
 # Start the Vite development server
 npm run dev
 ```
+
+Set `VITE_API_URL` if your API is deployed somewhere other than `http://localhost:5001/api`.
 
 ## Deployment 🌐
 
