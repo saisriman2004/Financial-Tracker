@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { formatCurrency } from '../utils/formatCurrency';
 import ProgressBar from '../components/common/ProgressBar';
-import { Plus, Edit2, Trash2 } from 'lucide-react';
+import { Plus, Edit2, Trash2, ShieldAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const CATEGORIES = [
@@ -87,67 +87,69 @@ const BudgetsPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="scroll-snap-section p-8 space-y-8 select-none">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Budgets</h1>
-          <p className="text-gray-500 mt-1">Manage your monthly spending limits.</p>
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Budgets</h1>
+          <p className="text-base font-semibold text-slate-400 dark:text-slate-500 mt-1.5">Manage your monthly spending limits.</p>
         </div>
         <button
           type="button"
           onClick={() => openModal()}
-          className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 transition-colors"
+          className="inline-flex items-center justify-center px-5 py-3 rounded-xl gradient-btn text-base font-bold text-white shadow-md shadow-indigo-500/10"
         >
-          <Plus size={20} className="mr-2" />
+          <Plus size={22} className="mr-2" />
           Create Budget
         </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {loading ? (
-          <div className="col-span-full rounded-xl border border-gray-100 bg-white py-10 text-center text-gray-500 shadow-sm">
+          <div className="col-span-full rounded-2xl border border-gray-200/50 dark:border-white/5 bg-white/40 dark:bg-white/5 p-12 text-center text-slate-500 font-bold text-lg shadow-sm">
             Loading budgets...
           </div>
         ) : budgets.length === 0 ? (
-          <div className="col-span-full py-10 text-center bg-white rounded-xl border border-gray-100">
-            <p className="text-gray-500">No budgets set for this month.</p>
+          <div className="col-span-full py-16 text-center glass rounded-3xl border border-gray-200/60 dark:border-white/5">
+            <ShieldAlert size={48} className="mx-auto text-indigo-500/60 mb-4 animate-pulse" />
+            <p className="text-lg font-bold text-slate-500 dark:text-slate-400">No budgets set for this month.</p>
+            <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">Get started by creating a monthly spending limit.</p>
           </div>
         ) : (
           budgets.map((budget) => {
             const usage = budget.usagePercentage || 0;
-            let colorClass = 'bg-emerald-500';
+            let colorClass = 'bg-indigo-500';
             if (usage > 80 && usage <= 100) colorClass = 'bg-amber-500';
             if (usage > 100) colorClass = 'bg-rose-500';
 
             return (
-              <div key={budget.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <div className="flex justify-between items-start mb-4">
+              <div key={budget.id} className="glass rounded-3xl p-6 border border-gray-200/60 dark:border-white/5 hover:scale-[1.02] transition-transform duration-300">
+                <div className="flex justify-between items-start mb-5">
                   <div className="flex items-center">
-                    <div className={`w-3 h-3 rounded-full mr-2 ${colorClass}`}></div>
-                    <h3 className="font-semibold text-gray-900">{budget.category}</h3>
+                    <div className={`w-3.5 h-3.5 rounded-full mr-2.5 ${colorClass}`}></div>
+                    <h3 className="text-lg font-extrabold text-slate-800 dark:text-white">{budget.category}</h3>
                   </div>
-                  <div className="flex space-x-2">
-                    <button type="button" onClick={() => openModal(budget)} className="text-gray-400 hover:text-indigo-600">
-                      <Edit2 size={16} />
+                  <div className="flex space-x-3">
+                    <button type="button" onClick={() => openModal(budget)} className="text-slate-400 hover:text-indigo-600 transition-colors">
+                      <Edit2 size={18} />
                     </button>
-                    <button type="button" onClick={() => handleDelete(budget.id)} className="text-gray-400 hover:text-rose-600">
-                      <Trash2 size={16} />
+                    <button type="button" onClick={() => handleDelete(budget.id)} className="text-slate-400 hover:text-rose-600 transition-colors">
+                      <Trash2 size={18} />
                     </button>
                   </div>
                 </div>
 
-                <div className="flex justify-between text-sm mb-2">
-                  <span className="text-gray-500">Spent: {formatCurrency(budget.spent || 0)}</span>
-                  <span className="font-medium text-gray-900">Limit: {formatCurrency(budget.limitAmount)}</span>
+                <div className="flex justify-between text-base font-bold text-slate-500 dark:text-slate-400 mb-3">
+                  <span>Spent: <span className="text-slate-800 dark:text-slate-200">{formatCurrency(budget.spent || 0)}</span></span>
+                  <span>Limit: <span className="text-slate-800 dark:text-slate-200">{formatCurrency(budget.limitAmount)}</span></span>
                 </div>
 
                 <ProgressBar progress={usage} colorClass={colorClass} />
 
-                <div className="mt-2 text-xs text-right">
+                <div className="mt-3 text-sm text-right font-extrabold">
                   {usage > 100 ? (
-                    <span className="text-rose-600 font-medium">Over budget by {formatCurrency(budget.spent - budget.limitAmount)}</span>
+                    <span className="text-rose-500">Over budget by {formatCurrency(budget.spent - budget.limitAmount)}</span>
                   ) : (
-                    <span className="text-gray-500">{formatCurrency(budget.remaining || 0)} remaining</span>
+                    <span className="text-slate-500 dark:text-slate-400">{formatCurrency(budget.remaining || 0)} remaining</span>
                   )}
                 </div>
               </div>
@@ -158,24 +160,24 @@ const BudgetsPage = () => {
 
       {/* Modal for creating/editing budget */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <button
             type="button"
             aria-label="Close modal"
             className="absolute inset-0 h-full w-full cursor-default"
             onClick={() => setIsModalOpen(false)}
           />
-          <div className="relative z-[101] max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg bg-white p-6 text-left shadow-xl">
-              <h3 className="text-lg font-medium leading-6 text-gray-900 mb-5">
+          <div className="relative z-[101] max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl bg-white dark:bg-slate-950 p-8 text-left shadow-2xl border border-gray-200/50 dark:border-white/5">
+              <h3 className="text-xl font-extrabold leading-6 text-slate-900 dark:text-white mb-6">
                 {editingBudget ? 'Edit Budget' : 'Create Budget'}
               </h3>
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Category</label>
+                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Category</label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm rounded-md border"
+                    className="mt-1 block w-full pl-3 pr-10 py-2.5 text-base border-gray-300 dark:border-gray-800 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 rounded-xl border bg-white dark:bg-black text-slate-800 dark:text-slate-100 font-semibold"
                     required
                   >
                     <option value="">Select category</option>
@@ -183,27 +185,27 @@ const BudgetsPage = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Monthly Limit Amount</label>
+                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Monthly Limit Amount</label>
                   <input
                     type="number"
                     step="0.01"
                     value={limitAmount}
                     onChange={(e) => setLimitAmount(e.target.value)}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                    className="mt-1 block w-full border border-gray-300 dark:border-gray-800 bg-white dark:bg-black text-slate-800 dark:text-slate-100 font-semibold rounded-xl shadow-sm py-2.5 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                     required
                   />
                 </div>
-                <div className="mt-5 sm:mt-6 sm:flex sm:flex-row-reverse">
+                <div className="mt-6 sm:flex sm:flex-row-reverse gap-3">
                   <button
                     type="submit"
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-emerald-600 text-base font-medium text-white hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 sm:ml-3 sm:w-auto sm:text-sm"
+                    className="w-full inline-flex justify-center rounded-xl border border-transparent shadow-md px-5 py-3 bg-indigo-600 text-base font-bold text-white hover:bg-indigo-700 focus:outline-none sm:w-auto"
                   >
                     Save
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 sm:mt-0 sm:w-auto sm:text-sm"
+                    className="mt-3 w-full inline-flex justify-center rounded-xl border border-gray-300 dark:border-gray-800 shadow-sm px-5 py-3 bg-white dark:bg-black text-base font-bold text-slate-700 dark:text-slate-300 hover:bg-gray-50 sm:mt-0 sm:w-auto"
                   >
                     Cancel
                   </button>
