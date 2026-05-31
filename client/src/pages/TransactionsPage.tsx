@@ -69,24 +69,24 @@ const TransactionsPage = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="scroll-snap-section p-8 space-y-8 select-none">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Transactions</h1>
-          <p className="text-gray-500 mt-1">Manage your income and expenses.</p>
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Transactions</h1>
+          <p className="text-base font-semibold text-slate-400 dark:text-slate-500 mt-1.5 font-sans">Manage your income and expenses.</p>
         </div>
         <button
           type="button"
           onClick={() => handleOpenModal()}
-          className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 transition-colors"
+          className="inline-flex items-center justify-center px-5 py-3 rounded-xl gradient-btn text-base font-bold text-white shadow-md shadow-indigo-500/10"
         >
-          <Plus size={20} className="mr-2" />
+          <Plus size={22} className="mr-2" />
           Add Transaction
         </button>
       </div>
 
       {loading ? (
-        <div className="rounded-xl border border-gray-100 bg-white p-10 text-center text-gray-500 shadow-sm">
+        <div className="rounded-2xl border border-gray-200/50 dark:border-white/5 bg-white/40 dark:bg-white/5 p-12 text-center text-slate-500 font-bold text-lg shadow-sm">
           Loading transactions...
         </div>
       ) : (
