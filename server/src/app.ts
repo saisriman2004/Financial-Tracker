@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv';
+import 'dotenv/config';
 import authRoutes from './routes/authRoutes';
 import transactionRoutes from './routes/transactionRoutes';
 import budgetRoutes from './routes/budgetRoutes';
@@ -13,7 +13,7 @@ import insightRoutes from './routes/insightRoutes';
 import { errorHandler } from './middleware/errorMiddleware';
 import { getAllowedOrigins, isProduction } from './utils/env';
 
-dotenv.config();
+
 
 const app = express();
 const allowedOrigins = getAllowedOrigins();
