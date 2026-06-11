@@ -6,6 +6,8 @@
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "setup:dev": "prisma db push && npm run seed",
     "seed": "ts-node prisma/seed.ts",
+    "postinstall": "prisma generate",
+    "migrate:deploy": "prisma migrate deploy",
     "build": "tsc",
     "start": "node dist/index.js",
     "test": "vitest run src"
