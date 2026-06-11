@@ -4,22 +4,27 @@ interface ProgressBarProps {
   progress: number;
   colorClass?: string;
   heightClass?: string;
+  animated?: boolean;
 }
 
-const ProgressBar: React.FC<ProgressBarProps> = ({ 
-  progress, 
-  colorClass = 'bg-emerald-500',
-  heightClass = 'h-2.5'
+const ProgressBar: React.FC<ProgressBarProps> = ({
+  progress,
+  colorClass = 'bg-indigo-500',
+  heightClass = 'h-2.5',
+  animated = true,
 }) => {
-  // Ensure progress is between 0 and 100
   const validProgress = Math.min(Math.max(progress, 0), 100);
 
   return (
-    <div className={`w-full bg-gray-200 rounded-full ${heightClass}`}>
-      <div 
-        className={`${colorClass} ${heightClass} rounded-full transition-all duration-500 ease-in-out`} 
+    <div className={`w-full bg-gray-200/60 dark:bg-white/8 rounded-full ${heightClass} overflow-hidden`}>
+      <div
+        className={`${colorClass} ${heightClass} rounded-full ${animated ? 'transition-all duration-700 ease-out' : ''}`}
         style={{ width: `${validProgress}%` }}
-      ></div>
+        role="progressbar"
+        aria-valuenow={validProgress}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      />
     </div>
   );
 };
