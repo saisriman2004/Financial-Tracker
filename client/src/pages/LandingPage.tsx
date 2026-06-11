@@ -2,34 +2,20 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import {
-  ArrowUpRight,
-  BarChart3,
-  PiggyBank,
-  Briefcase,
-  Activity,
-  Sparkles,
-  ShieldCheck,
-  ChevronRight,
-  TrendingUp,
-  Zap,
-  Lock,
-  Globe,
-  FlaskConical,
-  Target,
-  ArrowDown,
-  Check,
-  Star,
+  ArrowUpRight, BarChart3, PiggyBank, Briefcase, Activity,
+  Sparkles, ShieldCheck, ChevronRight, TrendingUp, Zap, Lock,
+  Globe, FlaskConical, Target, ArrowDown, Check, Star,
 } from 'lucide-react';
 
-/* ─── Scroll-fade hook ──────────────────────────────────────── */
-function useInView(threshold = 0.15) {
+/* ── Scroll-reveal hook ─────────────────────────────────────── */
+function useInView(threshold = 0.12) {
   const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setInView(true); },
+      ([e]) => { if (e.isIntersecting) setInView(true); },
       { threshold }
     );
     obs.observe(el);
@@ -38,451 +24,318 @@ function useInView(threshold = 0.15) {
   return { ref, inView };
 }
 
-/* ─── Animated counter ──────────────────────────────────────── */
+/* ── Animated counter ───────────────────────────────────────── */
 function Counter({ target, suffix = '' }: { target: number; suffix?: string }) {
   const { ref, inView } = useInView(0.5);
   const [value, setValue] = useState(0);
   useEffect(() => {
     if (!inView) return;
-    let current = 0;
-    const duration = 1400;
-    const step = 16;
-    const increment = target / (duration / step);
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= target) { setValue(target); clearInterval(timer); }
-      else setValue(Math.floor(current));
-    }, step);
-    return () => clearInterval(timer);
+    let cur = 0;
+    const inc = target / (1400 / 16);
+    const t = setInterval(() => {
+      cur += inc;
+      if (cur >= target) { setValue(target); clearInterval(t); }
+      else setValue(Math.floor(cur));
+    }, 16);
+    return () => clearInterval(t);
   }, [inView, target]);
   return <span ref={ref}>{value.toLocaleString()}{suffix}</span>;
 }
 
-/* ─── Scroll-reveal section wrapper ────────────────────────── */
-/* Defined at module level so it isn't recreated on each render */
-function Section({
-  children,
-  className = '',
-}: {
-  children: React.ReactNode;
-  className?: string;
-  /** React reconciliation key — accepted at the JSX call site */
-  key?: React.Key;
+/* ── Section reveal wrapper ─────────────────────────────────── */
+function Section({ children, className = '' }: {
+  children: React.ReactNode; className?: string; key?: React.Key;
 }) {
   const { ref, inView } = useInView();
   return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ${
-        inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-      } ${className}`}
-    >
+    <div ref={ref} className={`transition-all duration-700 ease-out ${
+      inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+    } ${className}`}>
       {children}
     </div>
   );
 }
 
-/* ─── Nav link ──────────────────────────────────────────────── */
-const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a
-    href={href}
-    className="text-[14px] font-semibold text-slate-300 hover:text-white transition-colors duration-200"
-  >
-    {children}
-  </a>
-);
+/* ── Thin divider ───────────────────────────────────────────── */
+const Divider = () => <div className="w-full h-px bg-white/6" />;
 
 /* ═══════════════════════════════════════════════════════════════
-   Page
+   Page component
 ═══════════════════════════════════════════════════════════════ */
 const LandingPage = () => {
   const { user } = useAuth();
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const fn = () => setScrolled(window.scrollY > 32);
+    window.addEventListener('scroll', fn, { passive: true });
+    return () => window.removeEventListener('scroll', fn);
   }, []);
 
   if (user) return <Navigate to="/dashboard" replace />;
 
-  /* ── Static data ─────────────────────────────────────────── */
+  /* ── Data ── */
   const features = [
-    {
-      name: 'Smart Expense Tracking',
-      description:
-        'Log and categorize every transaction automatically. Real-time sync keeps your data accurate to the second.',
-      icon: <BarChart3 className="h-5 w-5" />,
-      tag: 'Real-time',
-      color: 'from-indigo-500/20 to-indigo-500/5',
-      iconColor: 'text-indigo-400',
-      border: 'hover:border-indigo-500/30',
-    },
-    {
-      name: 'Intelligent Budgets',
-      description:
-        'Adaptive spending limits that learn from your patterns and alert you before you overspend.',
-      icon: <ShieldCheck className="h-5 w-5" />,
-      tag: 'AI-Powered',
-      color: 'from-violet-500/20 to-violet-500/5',
-      iconColor: 'text-violet-400',
-      border: 'hover:border-violet-500/30',
-    },
-    {
-      name: 'Savings Autopilot',
-      description:
-        'Set goals with deadlines. Watch progress compound toward your targets month over month.',
-      icon: <PiggyBank className="h-5 w-5" />,
-      tag: 'Goals',
-      color: 'from-blue-500/20 to-blue-500/5',
-      iconColor: 'text-blue-400',
-      border: 'hover:border-blue-500/30',
-    },
-    {
-      name: 'Portfolio Command Center',
-      description:
-        'Stocks, crypto, and ETFs unified in one view. Track performance, manage risk, watch your wealth grow.',
-      icon: <Briefcase className="h-5 w-5" />,
-      tag: 'Unified',
-      color: 'from-purple-500/20 to-purple-500/5',
-      iconColor: 'text-purple-400',
-      border: 'hover:border-purple-500/30',
-    },
-    {
-      name: 'Money Lab Intelligence',
-      description:
-        'AI-powered financial forecasting. Detect hidden leaks, predict future balances, simulate decisions.',
-      icon: <FlaskConical className="h-5 w-5" />,
-      tag: 'Forecasting',
-      color: 'from-pink-500/20 to-pink-500/5',
-      iconColor: 'text-pink-400',
-      border: 'hover:border-pink-500/30',
-    },
-    {
-      name: 'Advanced Reports',
-      description:
-        'Visual breakdowns by category, time period, and trend. Turn raw data into clear financial stories.',
-      icon: <Activity className="h-5 w-5" />,
-      tag: 'Analytics',
-      color: 'from-cyan-500/20 to-cyan-500/5',
-      iconColor: 'text-cyan-400',
-      border: 'hover:border-cyan-500/30',
-    },
+    { name: 'Smart Expense Tracking', desc: 'Log and categorize every transaction in real time. Know exactly where every dollar goes.', icon: <BarChart3 size={18} />, tag: 'Real-time' },
+    { name: 'Intelligent Budgets', desc: 'Adaptive monthly limits that surface overspending before it happens.', icon: <ShieldCheck size={18} />, tag: 'Adaptive' },
+    { name: 'Savings Autopilot', desc: 'Set targets with deadlines. Watch progress compound month over month.', icon: <PiggyBank size={18} />, tag: 'Goals' },
+    { name: 'Portfolio Command', desc: 'Stocks, ETFs, and crypto unified. Track performance, manage risk, grow wealth.', icon: <Briefcase size={18} />, tag: 'Unified' },
+    { name: 'Money Lab AI', desc: 'Financial forecasting engine. Detects leaks, predicts balances, simulates decisions.', icon: <FlaskConical size={18} />, tag: 'AI' },
+    { name: 'Advanced Reports', desc: 'Visual breakdowns by category and trend. Raw data turned into clear stories.', icon: <Activity size={18} />, tag: 'Analytics' },
   ];
 
   const steps = [
-    {
-      step: '01',
-      title: 'Create your account',
-      description:
-        'Sign up in seconds. No credit card required. Connect your financial goals from day one.',
-      icon: <Lock size={20} className="text-indigo-400" />,
-    },
-    {
-      step: '02',
-      title: 'Log your finances',
-      description:
-        'Add transactions, set budgets, define savings goals, and link your investment portfolio.',
-      icon: <Zap size={20} className="text-violet-400" />,
-    },
-    {
-      step: '03',
-      title: 'Get actionable insights',
-      description:
-        'Money Lab analyzes your data and surfaces patterns, leaks, and opportunities you would never see manually.',
-      icon: <FlaskConical size={20} className="text-blue-400" />,
-    },
-    {
-      step: '04',
-      title: 'Grow your wealth',
-      description:
-        'Follow intelligent recommendations. Hit goals faster. Watch your financial health score rise.',
-      icon: <TrendingUp size={20} className="text-emerald-400" />,
-    },
+    { n: '01', title: 'Create account', desc: 'Sign up in seconds. No card required.', icon: <Lock size={18} /> },
+    { n: '02', title: 'Log finances', desc: 'Add transactions, budgets, goals, and investments.', icon: <Zap size={18} /> },
+    { n: '03', title: 'Get insights', desc: 'Money Lab surfaces patterns and opportunities instantly.', icon: <FlaskConical size={18} /> },
+    { n: '04', title: 'Grow wealth', desc: 'Follow recommendations. Hit goals. Watch your score rise.', icon: <TrendingUp size={18} /> },
   ];
 
   const testimonials = [
-    {
-      quote:
-        'FinTrack Pro completely changed how I think about money. The Money Lab forecasts are genuinely eye-opening.',
-      name: 'Sarah K.',
-      role: 'Software Engineer',
-      avatar: 'SK',
-    },
-    {
-      quote:
-        "Finally a finance app that doesn't feel like a spreadsheet. The UI is stunning and the insights are real.",
-      name: 'Marcus T.',
-      role: 'Product Manager',
-      avatar: 'MT',
-    },
-    {
-      quote:
-        'I hit my home down-payment goal 3 months early. The savings autopilot feature is a game changer.',
-      name: 'Priya R.',
-      role: 'Designer',
-      avatar: 'PR',
-    },
+    { q: 'FinTrack Pro changed how I think about money. The forecasts are genuinely eye-opening.', name: 'Sarah K.', role: 'Software Engineer', av: 'SK' },
+    { q: "Finally a finance app that doesn't feel like a spreadsheet. The design is exceptional.", name: 'Marcus T.', role: 'Product Manager', av: 'MT' },
+    { q: 'I hit my down-payment goal 3 months early. The savings autopilot is a game changer.', name: 'Priya R.', role: 'Designer', av: 'PR' },
   ];
 
   const stats = [
-    { value: 50000, suffix: '+', label: 'Active users', display: null },
-    { value: 2,     suffix: 'B+', label: 'Transactions tracked', display: '$2B+' },
-    { value: 98,    suffix: '%', label: 'Satisfaction rate', display: null },
-    { value: 4,     suffix: '.9★', label: 'Average rating', display: null },
+    { val: 50000, suf: '+', label: 'Active users', raw: null },
+    { val: 2,     suf: 'B+', label: 'Transactions', raw: '$2B+' },
+    { val: 98,    suf: '%', label: 'Satisfaction', raw: null },
+    { val: 4,     suf: '.9 / 5', label: 'Average rating', raw: null },
   ];
 
-  /* ── Render ──────────────────────────────────────────────── */
   return (
-    <div className="bg-[#050508] text-white overflow-x-hidden selection:bg-indigo-500/30 min-h-screen">
+    <div className="bg-[#080808] text-white overflow-x-hidden min-h-screen selection:bg-white/15">
 
-      {/* Ambient blobs */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute top-[-5%] left-[10%] w-[55vw] h-[55vw] max-w-[900px] max-h-[900px] rounded-full bg-indigo-600/8 blur-[160px]" />
-        <div className="absolute top-[40%] right-[-5%] w-[40vw] h-[40vw] max-w-[700px] max-h-[700px] rounded-full bg-violet-600/8 blur-[140px]" />
-        <div className="absolute bottom-[10%] left-[5%] w-[35vw] h-[35vw] max-w-[600px] max-h-[600px] rounded-full bg-blue-600/6 blur-[120px]" />
+      {/* ── Subtle ambient grain / vignette ── */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+        {/* Top-left soft glow */}
+        <div className="absolute -top-[20%] -left-[10%] w-[60vw] h-[60vw] max-w-[900px] max-h-[900px] rounded-full bg-white/[0.022] blur-[180px]" />
+        {/* Bottom-right soft glow */}
+        <div className="absolute -bottom-[20%] -right-[10%] w-[50vw] h-[50vw] max-w-[700px] max-h-[700px] rounded-full bg-white/[0.015] blur-[160px]" />
       </div>
 
-      {/* ════════════════════ NAV ════════════════════ */}
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'py-3 bg-[#050508]/90 backdrop-blur-xl border-b border-white/5 shadow-2xl shadow-black/50'
-            : 'py-5 bg-transparent'
-        }`}
-      >
+      {/* ══════════════════ NAV ══════════════════ */}
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'py-3 bg-[#080808]/92 backdrop-blur-2xl border-b border-white/6'
+          : 'py-5 bg-transparent'
+      }`}>
         <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
+          {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5">
-            <img
-              src="/favicon.png"
-              className="w-9 h-9 rounded-xl object-contain shadow-lg shadow-indigo-500/20"
-              alt="FinTrack Pro logo"
-            />
-            <span className="text-lg font-extrabold tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
-              FinTrack Pro
-            </span>
+            <img src="/favicon.png" className="w-8 h-8 rounded-lg object-contain opacity-90" alt="FinTrack Pro" />
+            <span className="text-[15px] font-extrabold tracking-tight text-white">FinTrack Pro</span>
           </Link>
 
+          {/* Desktop links */}
           <div className="hidden md:flex items-center gap-8">
-            <NavLink href="#features">Features</NavLink>
-            <NavLink href="#how-it-works">How it works</NavLink>
-            <NavLink href="#testimonials">Reviews</NavLink>
+            {['#features','#how-it-works','#testimonials'].map((href, i) => (
+              <a key={href} href={href} className="text-[13px] font-semibold text-white/50 hover:text-white transition-colors">
+                {['Features','How it works','Reviews'][i]}
+              </a>
+            ))}
           </div>
 
+          {/* CTAs */}
           <div className="hidden md:flex items-center gap-3">
-            <Link
-              to="/login"
-              className="px-4 py-2 text-[14px] font-bold text-slate-300 hover:text-white transition-colors"
-            >
+            <Link to="/login" className="px-4 py-2 text-[13px] font-semibold text-white/50 hover:text-white transition-colors">
               Sign in
             </Link>
-            <Link
-              to="/signup"
-              className="px-5 py-2.5 rounded-xl gradient-btn text-[14px] font-bold text-white"
-            >
-              Get started free
+            <Link to="/signup" className="px-5 py-2.5 rounded-xl btn-primary text-[13px]">
+              Get started
             </Link>
           </div>
 
-          {/* Mobile hamburger */}
+          {/* Hamburger */}
           <button
-            className="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
-            aria-expanded={mobileMenuOpen}
+            className="md:hidden p-2 rounded-lg text-white/50 hover:text-white hover:bg-white/5 transition-colors"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle menu" aria-expanded={mobileOpen}
           >
-            <div className="w-5 h-4 flex flex-col justify-between">
-              <span className={`block h-0.5 bg-current rounded transition-all duration-300 ${mobileMenuOpen ? 'rotate-45 translate-y-1.5' : ''}`} />
-              <span className={`block h-0.5 bg-current rounded transition-all duration-300 ${mobileMenuOpen ? 'opacity-0' : ''}`} />
-              <span className={`block h-0.5 bg-current rounded transition-all duration-300 ${mobileMenuOpen ? '-rotate-45 -translate-y-2.5' : ''}`} />
+            <div className="w-5 h-3.5 flex flex-col justify-between">
+              <span className={`block h-px bg-current rounded transition-all duration-300 ${mobileOpen ? 'rotate-45 translate-y-1.5' : ''}`} />
+              <span className={`block h-px bg-current rounded transition-all duration-300 ${mobileOpen ? 'opacity-0' : ''}`} />
+              <span className={`block h-px bg-current rounded transition-all duration-300 ${mobileOpen ? '-rotate-45 -translate-y-2' : ''}`} />
             </div>
           </button>
         </div>
 
         {/* Mobile menu */}
-        <div
-          className={`md:hidden overflow-hidden transition-all duration-300 ${
-            mobileMenuOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0'
-          }`}
-        >
-          <div className="px-6 pb-6 pt-4 flex flex-col gap-4 bg-[#050508]/95 backdrop-blur-xl border-t border-white/5">
-            <a href="#features"     className="text-[15px] font-semibold text-slate-300 hover:text-white" onClick={() => setMobileMenuOpen(false)}>Features</a>
-            <a href="#how-it-works" className="text-[15px] font-semibold text-slate-300 hover:text-white" onClick={() => setMobileMenuOpen(false)}>How it works</a>
-            <a href="#testimonials"  className="text-[15px] font-semibold text-slate-300 hover:text-white" onClick={() => setMobileMenuOpen(false)}>Reviews</a>
-            <hr className="border-white/10" />
+        <div className={`md:hidden overflow-hidden transition-all duration-300 ${mobileOpen ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0'}`}>
+          <div className="px-6 pb-6 pt-4 flex flex-col gap-4 bg-[#080808]/98 border-t border-white/6">
+            {[['#features','Features'],['#how-it-works','How it works'],['#testimonials','Reviews']].map(([href,label]) => (
+              <a key={href} href={href} className="text-[14px] font-semibold text-white/60 hover:text-white" onClick={() => setMobileOpen(false)}>{label}</a>
+            ))}
+            <Divider />
             <div className="flex gap-3">
-              <Link to="/login"  className="flex-1 py-2.5 text-center text-[14px] font-bold rounded-xl bg-white/5 border border-white/10 text-slate-300" onClick={() => setMobileMenuOpen(false)}>Sign in</Link>
-              <Link to="/signup" className="flex-1 py-2.5 text-center text-[14px] font-bold rounded-xl gradient-btn text-white"                           onClick={() => setMobileMenuOpen(false)}>Get started</Link>
+              <Link to="/login"  className="flex-1 py-3 text-center text-[13px] font-semibold rounded-xl btn-secondary" onClick={() => setMobileOpen(false)}>Sign in</Link>
+              <Link to="/signup" className="flex-1 py-3 text-center text-[13px] font-bold rounded-xl btn-primary"     onClick={() => setMobileOpen(false)}>Get started</Link>
             </div>
           </div>
         </div>
       </nav>
 
-      {/* ════════════════════ HERO ════════════════════ */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center px-6 md:px-10 pt-28 pb-20 text-center">
+      {/* ══════════════════ HERO ══════════════════ */}
+      <section className="relative min-h-screen flex flex-col items-center justify-center px-6 md:px-10 pt-28 pb-20 text-center z-10">
 
-        <div className="animate-fade-in inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-[12px] font-bold text-indigo-300 tracking-wide uppercase mb-8">
-          <Sparkles size={12} className="animate-pulse" />
+        {/* Badge */}
+        <div className="animate-fade-in inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/12 bg-white/4 text-[11px] font-bold text-white/60 tracking-[0.12em] uppercase mb-10">
+          <Sparkles size={11} className="animate-soft-pulse" />
           Next-generation personal finance
         </div>
 
-        <h1 className="animate-fade-in delay-100 max-w-5xl text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-[1.05] mb-6">
+        {/* Headline */}
+        <h1 className="animate-fade-in delay-100 max-w-5xl text-5xl sm:text-6xl md:text-7xl lg:text-[88px] font-black tracking-tighter leading-[1.04] mb-7">
           Take Control of Your
           <br />
           <span className="shimmer-text">Financial Destiny</span>
         </h1>
 
-        <p className="animate-fade-in delay-200 max-w-2xl text-base md:text-lg text-slate-400 leading-relaxed font-medium mb-10">
-          FinTrack Pro combines intelligent expense tracking, adaptive budgets,
-          savings goals, and AI-powered forecasting into one elegant platform.
-          Know your money. Grow your wealth.
+        {/* Sub */}
+        <p className="animate-fade-in delay-200 max-w-xl text-[15px] md:text-base text-white/45 leading-relaxed font-medium mb-10">
+          Intelligent expense tracking, adaptive budgets, savings goals, and
+          AI-powered forecasting — unified in one premium dashboard.
         </p>
 
-        <div className="animate-fade-in delay-300 flex flex-col sm:flex-row items-center gap-4 mb-16">
-          <Link
-            to="/signup"
-            className="px-8 py-4 text-base font-bold rounded-2xl gradient-btn text-white w-full sm:w-auto text-center"
-          >
-            Start for free — no card needed
+        {/* CTAs */}
+        <div className="animate-fade-in delay-300 flex flex-col sm:flex-row items-center gap-3 mb-14">
+          <Link to="/signup" className="px-8 py-4 rounded-2xl btn-primary text-[14px] font-bold w-full sm:w-auto text-center">
+            Start for free
           </Link>
-          <Link
-            to="/login"
-            className="px-8 py-4 text-base font-bold rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all text-slate-200 flex items-center justify-center gap-2 w-full sm:w-auto"
-          >
-            Try live demo
-            <ArrowUpRight size={16} />
+          <Link to="/login" className="px-8 py-4 rounded-2xl btn-secondary text-[14px] font-semibold flex items-center justify-center gap-2 w-full sm:w-auto">
+            Try demo
+            <ArrowUpRight size={15} />
           </Link>
         </div>
 
-        {/* Trust strip */}
-        <div className="animate-fade-in delay-400 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[13px] text-slate-500 font-semibold mb-16">
-          {['No credit card', 'Free forever plan', 'Cancel anytime', 'Bank-level security'].map((t) => (
+        {/* Trust line */}
+        <div className="animate-fade-in delay-400 flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5 text-[12px] text-white/30 font-semibold mb-16">
+          {['No credit card','Free forever plan','Cancel anytime','Bank-level security'].map(t => (
             <span key={t} className="flex items-center gap-1.5">
-              <Check size={14} className="text-indigo-400" />
+              <Check size={12} className="text-white/50" />
               {t}
             </span>
           ))}
         </div>
 
-        {/* Hero dashboard preview card */}
+        {/* Dashboard mockup */}
         <div className="animate-fade-in delay-500 w-full max-w-4xl mx-auto relative animate-float">
-          <div className="glass-dark rounded-3xl border border-white/8 p-6 md:p-8 shadow-2xl shadow-indigo-500/8">
-            {/* Fake browser toolbar */}
+          <div className="glass-dark rounded-3xl border border-white/8 p-6 md:p-8 shadow-2xl">
+            {/* Browser chrome */}
             <div className="flex items-center gap-2 mb-6">
-              <div className="w-3 h-3 rounded-full bg-rose-500/70" />
-              <div className="w-3 h-3 rounded-full bg-amber-500/70" />
-              <div className="w-3 h-3 rounded-full bg-emerald-500/70" />
-              <div className="flex-1 mx-4 h-7 rounded-lg bg-white/5 flex items-center px-3">
-                <span className="text-[12px] text-slate-500 font-mono">app.fintrackpro.com/dashboard</span>
+              <div className="w-3 h-3 rounded-full bg-white/15" />
+              <div className="w-3 h-3 rounded-full bg-white/10" />
+              <div className="w-3 h-3 rounded-full bg-white/8"  />
+              <div className="flex-1 mx-3 h-7 rounded-lg bg-white/4 border border-white/6 flex items-center px-3">
+                <span className="text-[11px] text-white/25 font-mono">app.fintrackpro.com/dashboard</span>
               </div>
             </div>
 
             {/* Stat row */}
             <div className="grid grid-cols-3 gap-4 mb-6">
               {[
-                { label: 'Total Balance',   value: '$208,450', trend: '+14.2%' },
-                { label: 'Monthly Income',  value: '$12,400',  trend: '+8.1%'  },
-                { label: 'Saved this month', value: '$3,200',  trend: '+22%'   },
-              ].map((stat) => (
-                <div key={stat.label} className="rounded-2xl bg-white/4 border border-white/6 p-4">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">{stat.label}</p>
-                  <p className="text-xl md:text-2xl font-black text-white">{stat.value}</p>
-                  <p className="text-[12px] font-bold mt-1 text-indigo-400">{stat.trend}</p>
+                { l: 'Total Balance',   v: '$208,450', t: '↑ 14.2%' },
+                { l: 'Monthly Income',  v: '$12,400',  t: '↑ 8.1%'  },
+                { l: 'Saved this month', v: '$3,200',  t: '↑ 22%'   },
+              ].map(s => (
+                <div key={s.l} className="rounded-2xl bg-white/3 border border-white/6 p-4">
+                  <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-2">{s.l}</p>
+                  <p className="text-xl md:text-2xl font-black text-white">{s.v}</p>
+                  <p className="text-[11px] font-bold mt-1 text-white/50">{s.t}</p>
                 </div>
               ))}
             </div>
 
-            {/* Fake bar chart */}
-            <div className="rounded-2xl bg-white/3 border border-white/5 p-5">
-              <div className="flex items-end gap-2 h-20">
-                {[35, 55, 45, 70, 60, 85, 75, 90, 80, 95, 88, 100].map((h, i) => (
+            {/* Fake bar chart — grayscale */}
+            <div className="rounded-2xl bg-white/2 border border-white/5 p-5">
+              <div className="flex items-end gap-1.5 h-16">
+                {[35,55,45,70,60,85,75,90,80,95,88,100].map((h, i) => (
                   <div
                     key={i}
-                    className="flex-1 rounded-sm bg-gradient-to-t from-indigo-500/60 to-indigo-500/20"
-                    style={{ height: `${h}%` }}
+                    className="flex-1 rounded-sm"
+                    style={{
+                      height: `${h}%`,
+                      background: `rgba(255,255,255,${0.06 + (h / 100) * 0.22})`,
+                    }}
                   />
                 ))}
               </div>
-              <div className="flex justify-between mt-3">
-                {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((m) => (
-                  <span key={m} className="text-[10px] font-bold text-slate-600">{m}</span>
+              <div className="flex justify-between mt-2.5">
+                {['J','F','M','A','M','J','J','A','S','O','N','D'].map(m => (
+                  <span key={m} className="text-[9px] font-bold text-white/20">{m}</span>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Floating badges */}
-          <div className="absolute -top-4 -right-4 glass-dark px-3 py-2 rounded-xl border border-indigo-500/20 hidden md:flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
-            <span className="text-[11px] font-bold text-indigo-300">Live data sync</span>
+          {/* Floating labels */}
+          <div className="absolute -top-4 -right-3 glass-dark px-3 py-2 rounded-xl border border-white/10 hidden md:flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-white/60 animate-soft-pulse" />
+            <span className="text-[11px] font-bold text-white/60">Live sync</span>
           </div>
-          <div className="absolute -bottom-4 -left-4 glass-dark px-3 py-2 rounded-xl border border-emerald-500/20 hidden md:flex items-center gap-2">
-            <TrendingUp size={12} className="text-emerald-400" />
-            <span className="text-[11px] font-bold text-emerald-300">+14.2% portfolio</span>
+          <div className="absolute -bottom-4 -left-3 glass-dark px-3 py-2 rounded-xl border border-white/10 hidden md:flex items-center gap-2">
+            <TrendingUp size={11} className="text-white/60" />
+            <span className="text-[11px] font-bold text-white/60">+14.2% this year</span>
           </div>
         </div>
 
-        <a
-          href="#stats"
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-slate-600 hover:text-slate-400 transition-colors"
-          aria-label="Scroll down"
-        >
-          <ArrowDown size={22} className="animate-bounce" />
+        {/* Scroll hint */}
+        <a href="#stats" aria-label="Scroll down" className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/20 hover:text-white/40 transition-colors">
+          <ArrowDown size={20} className="animate-bounce" />
         </a>
       </section>
 
-      {/* ════════════════════ STATS ════════════════════ */}
-      <section id="stats" className="py-20 px-6 md:px-10 border-y border-white/6">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-          {stats.map((stat, i) => (
-            <Section key={i} className="text-center">
-              <p className="text-4xl md:text-5xl font-black text-white">
-                {stat.display ? stat.display : <Counter target={stat.value} suffix={stat.suffix} />}
-              </p>
-              <p className="text-[13px] font-semibold text-slate-500 mt-2 uppercase tracking-wider">{stat.label}</p>
-            </Section>
-          ))}
+      {/* ══════════════════ STATS ══════════════════ */}
+      <section id="stats" className="relative z-10">
+        <Divider />
+        <div className="py-20 px-6 md:px-10">
+          <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10">
+            {stats.map((s, i) => (
+              <Section key={i} className="text-center">
+                <p className="text-4xl md:text-5xl font-black text-white tracking-tight">
+                  {s.raw ? s.raw : <Counter target={s.val} suffix={s.suf} />}
+                </p>
+                <p className="text-[12px] font-semibold text-white/30 mt-2 uppercase tracking-wider">{s.label}</p>
+              </Section>
+            ))}
+          </div>
         </div>
+        <Divider />
       </section>
 
-      {/* ════════════════════ FEATURES ════════════════════ */}
-      <section id="features" className="py-28 px-6 md:px-10">
+      {/* ══════════════════ FEATURES ══════════════════ */}
+      <section id="features" className="py-28 px-6 md:px-10 relative z-10">
         <div className="max-w-7xl mx-auto">
           <Section className="text-center mb-16">
-            <p className="text-[12px] font-bold text-indigo-400 tracking-[0.2em] uppercase mb-4">Everything you need</p>
-            <h2 className="text-4xl md:text-6xl font-black tracking-tight mb-5">
+            <p className="text-[11px] font-bold text-white/35 tracking-[0.25em] uppercase mb-5">Everything you need</p>
+            <h2 className="text-4xl md:text-6xl font-black tracking-tighter mb-5">
               Professional-grade
               <br />
               <span className="gradient-text">financial tools</span>
             </h2>
-            <p className="max-w-xl mx-auto text-base text-slate-400 leading-relaxed font-medium">
-              Built for people who are serious about their money. No fluff — just powerful features that move the needle.
+            <p className="max-w-md mx-auto text-[14px] text-white/40 leading-relaxed">
+              Built for people who are serious about their money.
             </p>
           </Section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {features.map((feature, idx) => (
-              <Section key={idx}>
-                <div className={`group relative h-full glass-dark rounded-3xl p-7 border border-white/6 ${feature.border} card-hover overflow-hidden`}>
-                  <div className={`absolute inset-0 bg-gradient-to-br ${feature.color} opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl`} />
-                  <div className="relative z-10">
-                    <div className="flex items-center justify-between mb-6">
-                      <div className={`p-3 rounded-xl bg-white/5 border border-white/8 ${feature.iconColor}`}>
-                        {feature.icon}
-                      </div>
-                      <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.15em] bg-white/4 px-2.5 py-1 rounded-full border border-white/6">
-                        {feature.tag}
-                      </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {features.map((f, i) => (
+              <Section key={i}>
+                <div className="group h-full rounded-2xl border border-white/7 bg-white/[0.025] p-7 card-hover hover:bg-white/[0.045] transition-colors">
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="p-2.5 rounded-xl border border-white/10 bg-white/5 text-white/70">
+                      {f.icon}
                     </div>
-                    <h3 className="text-[17px] font-bold text-white mb-3 group-hover:text-indigo-200 transition-colors">
-                      {feature.name}
-                    </h3>
-                    <p className="text-[14px] text-slate-400 leading-relaxed font-medium">
-                      {feature.description}
-                    </p>
+                    <span className="text-[10px] font-black text-white/30 uppercase tracking-[0.15em] border border-white/8 px-2.5 py-1 rounded-full">
+                      {f.tag}
+                    </span>
                   </div>
+                  <h3 className="text-[16px] font-bold text-white mb-3 group-hover:text-white/90 transition-colors">
+                    {f.name}
+                  </h3>
+                  <p className="text-[13px] text-white/40 leading-relaxed">{f.desc}</p>
                 </div>
               </Section>
             ))}
@@ -490,107 +343,120 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* ════════════════════ MONEY LAB SHOWCASE ════════════════════ */}
-      <section className="py-28 px-6 md:px-10 relative overflow-hidden">
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent via-indigo-950/10 to-transparent pointer-events-none" />
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      {/* ══════════════════ MONEY LAB SHOWCASE ══════════════════ */}
+      <section className="py-28 px-6 md:px-10 relative z-10">
+        <Divider />
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center pt-28">
 
           <Section>
-            <p className="text-[12px] font-bold text-indigo-400 tracking-[0.2em] uppercase mb-5">Intelligence Engine</p>
-            <h2 className="text-4xl md:text-6xl font-black leading-tight mb-6">
-              Predict your finances<br />
-              with <span className="gradient-text">Money Lab AI</span>
+            <p className="text-[11px] font-bold text-white/30 tracking-[0.25em] uppercase mb-5">Intelligence engine</p>
+            <h2 className="text-4xl md:text-6xl font-black tracking-tighter leading-tight mb-6">
+              Predict your finances
+              <br />
+              <span className="gradient-text">with Money Lab</span>
             </h2>
-            <p className="text-base md:text-lg text-slate-400 leading-relaxed font-medium mb-8">
-              Get real-time forecasts based on your actual spending behavior.
-              30-day and 90-day balance projections adapt as you transact.
-              Detect hidden recurring leaks. Simulate "what if" financial decisions.
+            <p className="text-[14px] text-white/40 leading-relaxed mb-8 max-w-md">
+              Real-time forecasts based on your actual behavior.
+              30 and 90-day projections. Hidden leak detection.
+              "What if" simulations — all in one engine.
             </p>
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               {[
-                { icon: <Zap size={16} className="text-indigo-400" />,    text: 'Instant financial health score (0–100)' },
-                { icon: <Activity size={16} className="text-violet-400" />, text: 'Recurring leak radar & anomaly detection' },
-                { icon: <Target size={16} className="text-blue-400" />,    text: 'Goal autopilot with monthly funding paths' },
-                { icon: <TrendingUp size={16} className="text-emerald-400" />, text: 'Future-self simulator with weekly boost slider' },
+                { icon: <Zap size={14} />,         text: 'Instant health score (0–100)' },
+                { icon: <Activity size={14} />,    text: 'Recurring leak radar & anomaly detection' },
+                { icon: <Target size={14} />,      text: 'Goal autopilot with monthly funding paths' },
+                { icon: <TrendingUp size={14} />,  text: 'Future-self simulator' },
               ].map((item, i) => (
-                <div key={i} className="flex items-center gap-3 text-[14px] font-semibold text-slate-300">
-                  <div className="p-1.5 rounded-lg bg-white/5 border border-white/8 flex-shrink-0">{item.icon}</div>
+                <div key={i} className="flex items-center gap-3 text-[13px] font-semibold text-white/55">
+                  <div className="p-1.5 rounded-lg border border-white/10 bg-white/4 text-white/50 flex-shrink-0">
+                    {item.icon}
+                  </div>
                   {item.text}
                 </div>
               ))}
             </div>
             <div className="mt-10">
-              <Link to="/signup" className="inline-flex items-center gap-2 px-6 py-3 rounded-xl gradient-btn text-[14px] font-bold text-white">
+              <Link to="/signup" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl btn-primary text-[13px] font-bold">
                 Try Money Lab free
-                <ChevronRight size={16} />
+                <ChevronRight size={14} />
               </Link>
             </div>
           </Section>
 
+          {/* Mockup card */}
           <Section>
-            <div className="glass-dark rounded-3xl border border-white/8 p-7 shadow-2xl shadow-indigo-500/5 relative overflow-hidden">
-              <div aria-hidden className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-indigo-500/10 blur-3xl" />
+            <div className="glass-dark rounded-3xl border border-white/8 p-7 relative overflow-hidden">
+              <div aria-hidden className="absolute -top-8 -right-8 w-36 h-36 rounded-full bg-white/[0.025] blur-3xl pointer-events-none" />
+
               <div className="flex items-center justify-between pb-5 border-b border-white/6 mb-6">
-                <div className="flex items-center gap-2.5">
-                  <Activity size={16} className="text-indigo-400 animate-pulse" />
-                  <span className="text-sm font-bold text-slate-200">Live Financial Pulse</span>
+                <div className="flex items-center gap-2">
+                  <Activity size={14} className="text-white/50 animate-soft-pulse" />
+                  <span className="text-[13px] font-bold text-white/70">Financial Pulse</span>
                 </div>
-                <span className="text-[11px] font-bold text-indigo-300 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/15">Active</span>
+                <span className="text-[10px] font-bold text-white/40 border border-white/12 px-3 py-1 rounded-full uppercase tracking-wide">
+                  Live
+                </span>
               </div>
-              <div className="grid grid-cols-2 gap-4 mb-5">
+
+              <div className="grid grid-cols-2 gap-3 mb-5">
                 {[
-                  { label: 'Health Score',    value: '95/100',   color: 'text-indigo-400'  },
-                  { label: 'Weather',         value: '☀️ Sunny', color: 'text-amber-400'   },
-                  { label: '30-day Balance',  value: '$214,200', color: 'text-white'        },
-                  { label: 'Savings Rate',    value: '28%',      color: 'text-emerald-400' },
+                  { l: 'Health Score',   v: '95 / 100', hi: true  },
+                  { l: 'Weather',        v: 'Sunny',    hi: false },
+                  { l: '30-day Balance', v: '$214,200', hi: false },
+                  { l: 'Savings Rate',   v: '28%',      hi: true  },
                 ].map((item, i) => (
-                  <div key={i} className="p-4 rounded-2xl bg-white/4 border border-white/6">
-                    <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mb-1.5">{item.label}</p>
-                    <p className={`text-lg font-black ${item.color}`}>{item.value}</p>
+                  <div key={i} className="p-4 rounded-2xl bg-white/3 border border-white/6">
+                    <p className="text-[10px] text-white/30 uppercase tracking-widest font-bold mb-1.5">{item.l}</p>
+                    <p className={`text-[17px] font-black ${item.hi ? 'text-white' : 'text-white/60'}`}>{item.v}</p>
                   </div>
                 ))}
               </div>
-              <div className="p-5 rounded-2xl bg-indigo-500/6 border border-indigo-500/15">
+
+              <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/6">
                 <div className="flex items-center gap-2 mb-3">
-                  <Sparkles size={14} className="text-indigo-400" />
-                  <span className="text-[11px] font-black text-indigo-400 uppercase tracking-wider">AI Signal</span>
+                  <Sparkles size={12} className="text-white/40" />
+                  <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">AI signal</span>
                 </div>
-                <p className="text-[13px] text-slate-300 leading-relaxed font-semibold">
+                <p className="text-[13px] text-white/55 leading-relaxed font-medium">
                   "Excellent savings trajectory. Maintain current trends to reach retirement target 4 months ahead of schedule."
                 </p>
               </div>
             </div>
           </Section>
         </div>
+        <div className="pt-28"><Divider /></div>
       </section>
 
-      {/* ════════════════════ HOW IT WORKS ════════════════════ */}
-      <section id="how-it-works" className="py-28 px-6 md:px-10 border-t border-white/6">
+      {/* ══════════════════ HOW IT WORKS ══════════════════ */}
+      <section id="how-it-works" className="py-28 px-6 md:px-10 relative z-10">
         <div className="max-w-7xl mx-auto">
           <Section className="text-center mb-16">
-            <p className="text-[12px] font-bold text-violet-400 tracking-[0.2em] uppercase mb-4">Simple process</p>
-            <h2 className="text-4xl md:text-6xl font-black tracking-tight mb-5">
-              From signup to<br />
-              <span className="gradient-text-warm">financial clarity</span>
+            <p className="text-[11px] font-bold text-white/30 tracking-[0.25em] uppercase mb-5">Simple process</p>
+            <h2 className="text-4xl md:text-6xl font-black tracking-tighter mb-5">
+              Signup to clarity
+              <br />
+              <span className="gradient-text-warm">in four steps</span>
             </h2>
-            <p className="max-w-lg mx-auto text-base text-slate-400 leading-relaxed font-medium">
-              Up and running in under 5 minutes. No complicated onboarding. No spreadsheets.
+            <p className="max-w-sm mx-auto text-[14px] text-white/40">
+              Under 5 minutes. No spreadsheets required.
             </p>
           </Section>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {steps.map((step, i) => (
-              <Section key={i} className={`delay-${(i + 1) * 100}`}>
-                <div className="relative h-full glass-dark rounded-3xl p-7 border border-white/6 card-hover">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {steps.map((s, i) => (
+              <Section key={i}>
+                <div className="h-full rounded-2xl border border-white/7 bg-white/[0.025] p-7 card-hover relative">
                   {i < steps.length - 1 && (
-                    <div aria-hidden className="hidden lg:block absolute top-12 left-[calc(100%+0.75rem)] w-6 h-px bg-gradient-to-r from-white/15 to-transparent" />
+                    <div aria-hidden className="hidden lg:block absolute top-9 left-[calc(100%+0.5rem)] w-4 h-px bg-white/10" />
                   )}
                   <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2.5 rounded-xl bg-white/5 border border-white/8">{step.icon}</div>
-                    <span className="text-3xl font-black text-white/10">{step.step}</span>
+                    <div className="p-2.5 rounded-xl border border-white/10 bg-white/5 text-white/60">
+                      {s.icon}
+                    </div>
+                    <span className="text-3xl font-black text-white/8 select-none">{s.n}</span>
                   </div>
-                  <h3 className="text-[16px] font-bold text-white mb-3">{step.title}</h3>
-                  <p className="text-[13px] text-slate-400 leading-relaxed font-medium">{step.description}</p>
+                  <h3 className="text-[15px] font-bold text-white mb-2.5">{s.title}</h3>
+                  <p className="text-[13px] text-white/40 leading-relaxed">{s.desc}</p>
                 </div>
               </Section>
             ))}
@@ -598,92 +464,98 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* ════════════════════ TESTIMONIALS ════════════════════ */}
-      <section id="testimonials" className="py-28 px-6 md:px-10">
-        <div className="max-w-7xl mx-auto">
-          <Section className="text-center mb-16">
-            <p className="text-[12px] font-bold text-blue-400 tracking-[0.2em] uppercase mb-4">Real results</p>
-            <h2 className="text-4xl md:text-5xl font-black tracking-tight">
-              Loved by people who<br />
-              <span className="gradient-text">take money seriously</span>
-            </h2>
-          </Section>
+      {/* ══════════════════ TESTIMONIALS ══════════════════ */}
+      <section id="testimonials" className="relative z-10">
+        <Divider />
+        <div className="py-28 px-6 md:px-10">
+          <div className="max-w-7xl mx-auto">
+            <Section className="text-center mb-16">
+              <p className="text-[11px] font-bold text-white/30 tracking-[0.25em] uppercase mb-5">Real results</p>
+              <h2 className="text-4xl md:text-5xl font-black tracking-tighter">
+                Loved by people who
+                <br />
+                <span className="gradient-text">take money seriously</span>
+              </h2>
+            </Section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {testimonials.map((t, i) => (
-              <Section key={i} className={`delay-${i * 200}`}>
-                <div className="glass-dark rounded-3xl border border-white/6 p-7 card-hover h-full flex flex-col">
-                  <div className="flex mb-4">
-                    {[0,1,2,3,4].map((s) => (
-                      <Star key={s} size={14} className="text-amber-400 fill-amber-400" />
-                    ))}
-                  </div>
-                  <p className="text-[14px] text-slate-300 leading-relaxed font-medium flex-1 mb-6">
-                    "{t.quote}"
-                  </p>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-violet-500 to-indigo-500 text-white font-bold flex items-center justify-center text-[13px] flex-shrink-0">
-                      {t.avatar}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {testimonials.map((t, i) => (
+                <Section key={i}>
+                  <div className="h-full rounded-2xl border border-white/7 bg-white/[0.025] p-7 card-hover flex flex-col">
+                    <div className="flex gap-0.5 mb-5">
+                      {[0,1,2,3,4].map(s => (
+                        <Star key={s} size={13} className="text-white/40 fill-white/40" />
+                      ))}
                     </div>
-                    <div>
-                      <p className="text-[14px] font-bold text-white">{t.name}</p>
-                      <p className="text-[12px] text-slate-500 font-semibold">{t.role}</p>
+                    <p className="text-[14px] text-white/55 leading-relaxed flex-1 mb-6">"{t.q}"</p>
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-white/10 border border-white/12 text-white font-bold flex items-center justify-center text-[12px] flex-shrink-0">
+                        {t.av}
+                      </div>
+                      <div>
+                        <p className="text-[13px] font-bold text-white">{t.name}</p>
+                        <p className="text-[12px] text-white/35 font-medium">{t.role}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </Section>
-            ))}
+                </Section>
+              ))}
+            </div>
           </div>
         </div>
+        <Divider />
       </section>
 
-      {/* ════════════════════ FINAL CTA ════════════════════ */}
-      <section className="py-32 px-6 md:px-10 relative overflow-hidden">
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent via-indigo-950/15 to-transparent pointer-events-none" />
-        <div aria-hidden className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] max-w-[800px] max-h-[800px] rounded-full bg-indigo-600/6 blur-[150px] pointer-events-none" />
+      {/* ══════════════════ FINAL CTA ══════════════════ */}
+      <section className="py-36 px-6 md:px-10 relative z-10">
+        <div aria-hidden className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="w-[70vw] h-[70vw] max-w-[900px] max-h-[900px] rounded-full bg-white/[0.02] blur-[180px]" />
+        </div>
         <Section className="relative text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-[12px] font-bold text-indigo-300 tracking-wide uppercase mb-8">
-            <Globe size={12} />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/12 bg-white/4 text-[11px] font-bold text-white/50 tracking-[0.12em] uppercase mb-10">
+            <Globe size={11} />
             Join 50,000+ users worldwide
           </div>
           <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-tight mb-6">
-            Ready to amplify<br />
+            Ready to amplify
+            <br />
             <span className="shimmer-text">your capital?</span>
           </h2>
-          <p className="max-w-xl mx-auto text-base md:text-lg text-slate-400 leading-relaxed font-medium mb-10">
-            The smartest financial dashboard you will ever use. Free to start. Powerful enough to grow with you.
+          <p className="max-w-md mx-auto text-[14px] text-white/40 leading-relaxed mb-12">
+            The most elegant financial dashboard you will ever use.
+            Free to start. Powerful enough to grow with you.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/signup" className="px-10 py-4 text-base font-bold rounded-2xl gradient-btn text-white w-full sm:w-auto text-center animate-glow-pulse">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link to="/signup" className="px-10 py-4 rounded-2xl btn-primary text-[14px] font-bold w-full sm:w-auto text-center animate-glow-pulse">
               Get started for free
             </Link>
-            <Link to="/login" className="px-10 py-4 text-base font-bold rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all text-slate-200 w-full sm:w-auto text-center">
+            <Link to="/login" className="px-10 py-4 rounded-2xl btn-secondary text-[14px] font-semibold w-full sm:w-auto text-center">
               Sign in
             </Link>
           </div>
-          <p className="mt-6 text-[13px] text-slate-600 font-semibold">
-            No credit card required &bull; Free plan forever &bull; Cancel anytime
+          <p className="mt-7 text-[12px] text-white/20 font-medium">
+            No credit card &nbsp;·&nbsp; Free plan forever &nbsp;·&nbsp; Cancel anytime
           </p>
         </Section>
       </section>
 
-      {/* ════════════════════ FOOTER ════════════════════ */}
-      <footer className="border-t border-white/6 py-12 px-6 md:px-10">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      {/* ══════════════════ FOOTER ══════════════════ */}
+      <Divider />
+      <footer className="py-10 px-6 md:px-10 relative z-10">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-5">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src="/favicon.png" className="w-8 h-8 rounded-xl object-contain" alt="FinTrack Pro" />
-            <span className="text-base font-extrabold bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
-              FinTrack Pro
-            </span>
+            <img src="/favicon.png" className="w-7 h-7 rounded-lg object-contain opacity-70" alt="FinTrack Pro" />
+            <span className="text-[14px] font-extrabold text-white/70">FinTrack Pro</span>
           </Link>
-          <div className="flex items-center gap-8">
-            <a href="#features"     className="text-[13px] font-semibold text-slate-500 hover:text-slate-300 transition-colors">Features</a>
-            <a href="#how-it-works" className="text-[13px] font-semibold text-slate-500 hover:text-slate-300 transition-colors">How it works</a>
-            <Link to="/login"  className="text-[13px] font-semibold text-slate-500 hover:text-slate-300 transition-colors">Sign in</Link>
-            <Link to="/signup" className="text-[13px] font-semibold text-slate-500 hover:text-slate-300 transition-colors">Sign up</Link>
+          <div className="flex items-center gap-7">
+            {[['#features','Features'],['#how-it-works','How it works'],['#testimonials','Reviews']].map(([h,l]) => (
+              <a key={h} href={h} className="text-[12px] font-semibold text-white/30 hover:text-white/60 transition-colors">{l}</a>
+            ))}
+            <Link to="/login"  className="text-[12px] font-semibold text-white/30 hover:text-white/60 transition-colors">Sign in</Link>
+            <Link to="/signup" className="text-[12px] font-semibold text-white/30 hover:text-white/60 transition-colors">Sign up</Link>
           </div>
-          <p className="text-[12px] text-slate-600 font-semibold">
-            &copy; {new Date().getFullYear()} FinTrack Pro. All rights reserved.
+          <p className="text-[11px] text-white/20 font-medium">
+            &copy; {new Date().getFullYear()} FinTrack Pro
           </p>
         </div>
       </footer>
