@@ -4,7 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import {
   LayoutDashboard, ArrowLeftRight, PiggyBank, Target,
   Briefcase, Eye, BarChart3, FlaskConical, Settings,
-  LogOut, Menu, X, Bell, Search,
+  LogOut, Menu, X, Bell, Search, Bot,
 } from 'lucide-react';
 
 const navLinks = [
@@ -16,6 +16,7 @@ const navLinks = [
   { name: 'Watchlist',     path: '/watchlist',    icon: <Eye             size={18} /> },
   { name: 'Reports',       path: '/reports',      icon: <BarChart3       size={18} /> },
   { name: 'Money Lab',     path: '/money-lab',    icon: <FlaskConical    size={18} /> },
+  { name: 'Money Copilot', path: '/money-copilot', icon: <Bot            size={18} /> },
 ];
 
 const Layout = () => {

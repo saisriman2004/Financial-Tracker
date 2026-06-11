@@ -1,7 +1,15 @@
 import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
-import { getMarketQuote } from '../services/marketDataService';
+import { getOptionalStockPrice } from '../services/stockMarketService';
+
+const safeStockPrice = async (symbol: string) => {
+  try {
+    return await getOptionalStockPrice(symbol);
+  } catch {
+    return null;
+  }
+};
 
 export const getPortfolio = async (req: AuthRequest, res: Response) => {
   try {
@@ -9,13 +17,14 @@ export const getPortfolio = async (req: AuthRequest, res: Response) => {
       where: { userId: req.user!.id },
     });
 
-    // Update current prices dynamically
     const updatedHoldings = await Promise.all(
       holdings.map(async (holding) => {
-        const currentPrice = await getMarketQuote(holding.symbol);
+        const livePrice = await safeStockPrice(holding.symbol);
+        const currentPrice = livePrice ?? holding.currentPrice ?? holding.averageBuyPrice;
         return {
           ...holding,
           currentPrice,
+          priceSource: livePrice === null ? 'stored' : 'live',
           marketValue: currentPrice * holding.quantity,
           costBasis: holding.averageBuyPrice * holding.quantity,
           unrealizedGainLoss: (currentPrice - holding.averageBuyPrice) * holding.quantity,
@@ -33,12 +42,23 @@ export const getPortfolio = async (req: AuthRequest, res: Response) => {
 export const addHolding = async (req: AuthRequest, res: Response) => {
   try {
     const { symbol, assetName, assetType, quantity, averageBuyPrice } = req.body;
+    const parsedQuantity = Number(quantity);
+    const parsedAverageBuyPrice = Number(averageBuyPrice);
 
-    if (!symbol || !assetName || !assetType || !quantity || !averageBuyPrice) {
+    if (!symbol || !assetName || !assetType || quantity === undefined || averageBuyPrice === undefined) {
       return res.status(400).json({ message: 'All fields are required' });
     }
 
-    const currentPrice = await getMarketQuote(symbol);
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity <= 0) {
+      return res.status(400).json({ message: 'Quantity must be a positive number' });
+    }
+
+    if (!Number.isFinite(parsedAverageBuyPrice) || parsedAverageBuyPrice < 0) {
+      return res.status(400).json({ message: 'Average buy price must be zero or greater' });
+    }
+
+    const livePrice = await safeStockPrice(symbol);
+    const currentPrice = livePrice ?? parsedAverageBuyPrice;
 
     const holding = await prisma.portfolioHolding.create({
       data: {
@@ -46,8 +66,8 @@ export const addHolding = async (req: AuthRequest, res: Response) => {
         symbol: symbol.toUpperCase(),
         assetName,
         assetType,
-        quantity: parseFloat(quantity),
-        averageBuyPrice: parseFloat(averageBuyPrice),
+        quantity: parsedQuantity,
+        averageBuyPrice: parsedAverageBuyPrice,
         currentPrice,
       },
     });
@@ -58,8 +78,8 @@ export const addHolding = async (req: AuthRequest, res: Response) => {
         userId: req.user!.id,
         type: 'BUY',
         symbol: symbol.toUpperCase(),
-        quantity: parseFloat(quantity),
-        price: parseFloat(averageBuyPrice),
+        quantity: parsedQuantity,
+        price: parsedAverageBuyPrice,
         date: new Date(),
       }
     });
@@ -86,7 +106,7 @@ export const deleteHolding = async (req: AuthRequest, res: Response) => {
         type: 'SELL',
         symbol: holding.symbol,
         quantity: holding.quantity,
-        price: await getMarketQuote(holding.symbol),
+        price: (await safeStockPrice(holding.symbol)) ?? holding.currentPrice,
         date: new Date(),
       }
     });

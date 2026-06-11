@@ -16,18 +16,25 @@ export const getBudgets = async (req: AuthRequest, res: Response) => {
 export const createBudget = async (req: AuthRequest, res: Response) => {
   try {
     const { category, limitAmount, month, year } = req.body;
+    const parsedLimit = Number(limitAmount);
+    const parsedMonth = Number(month);
+    const parsedYear = Number(year);
 
-    if (!category || !limitAmount || !month || !year) {
+    if (!category || limitAmount === undefined || month === undefined || year === undefined) {
       return res.status(400).json({ message: 'Please provide all required fields' });
+    }
+
+    if (!Number.isFinite(parsedLimit) || parsedLimit <= 0) {
+      return res.status(400).json({ message: 'Budget limit must be a positive number' });
     }
 
     const budget = await prisma.budget.create({
       data: {
         userId: req.user!.id,
         category,
-        limitAmount: parseFloat(limitAmount),
-        month: parseInt(month),
-        year: parseInt(year),
+        limitAmount: parsedLimit,
+        month: parsedMonth,
+        year: parsedYear,
       },
     });
 
@@ -41,6 +48,7 @@ export const updateBudget = async (req: AuthRequest, res: Response) => {
   try {
     const id = String(req.params.id);
     const { category, limitAmount, month, year } = req.body;
+    const parsedLimit = limitAmount !== undefined ? Number(limitAmount) : undefined;
 
     const budget = await prisma.budget.findUnique({ where: { id } });
 
@@ -48,13 +56,17 @@ export const updateBudget = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ message: 'Budget not found or not authorized' });
     }
 
+    if (parsedLimit !== undefined && (!Number.isFinite(parsedLimit) || parsedLimit <= 0)) {
+      return res.status(400).json({ message: 'Budget limit must be a positive number' });
+    }
+
     const updatedBudget = await prisma.budget.update({
       where: { id },
       data: {
-        category: category || budget.category,
-        limitAmount: limitAmount ? parseFloat(limitAmount) : budget.limitAmount,
-        month: month ? parseInt(month) : budget.month,
-        year: year ? parseInt(year) : budget.year,
+        category: category ?? budget.category,
+        limitAmount: parsedLimit ?? budget.limitAmount,
+        month: month !== undefined ? Number(month) : budget.month,
+        year: year !== undefined ? Number(year) : budget.year,
       },
     });
 

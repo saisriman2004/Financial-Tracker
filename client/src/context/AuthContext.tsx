@@ -10,9 +10,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const checkAuth = async () => {
       const storedUser = localStorage.getItem('user');
       if (storedUser) {
-        const parsedUser = JSON.parse(storedUser);
-        setUser(parsedUser);
         try {
+          const parsedUser = JSON.parse(storedUser);
+          if (!parsedUser?.token) {
+            throw new Error('Missing token');
+          }
+          setUser(parsedUser);
           await api.get('/auth/me');
         } catch {
           localStorage.removeItem('user');
