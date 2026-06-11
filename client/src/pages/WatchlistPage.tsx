@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { formatCurrency } from '../utils/formatCurrency';
-import { Plus, Trash2, Eye } from 'lucide-react';
+import { Plus, Trash2, Eye, X, Target } from 'lucide-react';
 import toast from 'react-hot-toast';
+
+const fieldClass =
+  'w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/60 dark:bg-white/5 text-slate-800 dark:text-slate-100 font-semibold text-[14px] placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/60 transition-all';
 
 const WatchlistPage = () => {
   const [watchlist, setWatchlist] = useState<any[]>([]);
@@ -10,7 +13,6 @@ const WatchlistPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Form State
   const [symbol, setSymbol] = useState('');
   const [assetName, setAssetName] = useState('');
   const [assetType, setAssetType] = useState('STOCK');
@@ -19,41 +21,31 @@ const WatchlistPage = () => {
 
   const fetchWatchlist = async () => {
     try {
-      const response = await api.get('/watchlist');
-      setWatchlist(response.data);
-    } catch (error) {
+      const res = await api.get('/watchlist');
+      setWatchlist(res.data);
+    } catch {
       toast.error('Failed to load watchlist');
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchWatchlist();
-  }, []);
+  useEffect(() => { fetchWatchlist(); }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!symbol || !assetName) return toast.error('Symbol and name are required');
-
     setIsSubmitting(true);
     try {
       await api.post('/watchlist', {
-        symbol,
-        assetName,
-        assetType,
+        symbol, assetName, assetType,
         targetBuyPrice: targetBuyPrice ? parseFloat(targetBuyPrice) : null,
         notes,
       });
-      toast.success('Asset added to watchlist');
+      toast.success('Added to watchlist');
       fetchWatchlist();
       setIsModalOpen(false);
-      
-      // Reset
-      setSymbol('');
-      setAssetName('');
-      setTargetBuyPrice('');
-      setNotes('');
+      setSymbol(''); setAssetName(''); setTargetBuyPrice(''); setNotes('');
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'Error adding to watchlist');
     } finally {
@@ -67,86 +59,125 @@ const WatchlistPage = () => {
         await api.delete(`/watchlist/${id}`);
         toast.success('Removed from watchlist');
         fetchWatchlist();
-      } catch (error) {
+      } catch {
         toast.error('Failed to remove from watchlist');
       }
     }
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="scroll-snap-section p-8 space-y-8 select-none">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Watchlist</h1>
-          <p className="text-gray-500 mt-1">Keep an eye on assets you want to buy.</p>
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Watchlist</h1>
+          <p className="text-base font-semibold text-slate-400 dark:text-slate-500 mt-1.5">
+            Assets you're monitoring before buying.
+          </p>
         </div>
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl gradient-btn text-base font-bold text-white shadow-md shadow-indigo-500/10 flex-shrink-0"
         >
-          <Plus size={20} className="mr-2" />
-          Add Asset
+          <Plus size={20} />
+          Watch Asset
         </button>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      {/* Watchlist table */}
+      <div className="glass rounded-3xl border border-gray-200/60 dark:border-white/5 overflow-hidden">
         {loading ? (
-          <div className="p-10 text-center text-gray-500">Loading watchlist...</div>
+          <div className="py-16 text-center">
+            <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-[14px] font-bold text-slate-400">Loading watchlist…</p>
+          </div>
         ) : watchlist.length === 0 ? (
-          <div className="p-10 text-center">
-            <Eye className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-            <p className="text-gray-500">Your watchlist is empty.</p>
+          <div className="py-20 text-center px-6">
+            <div className="w-16 h-16 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mx-auto mb-5">
+              <Eye size={28} className="text-violet-400" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300 mb-2">Watchlist is empty</h3>
+            <p className="text-[13px] text-slate-400 mb-6">Add assets you want to track before buying.</p>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl gradient-btn text-sm font-bold text-white"
+            >
+              <Plus size={16} />
+              Add your first asset
+            </button>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asset</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Current Price</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Target Price</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Notes</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            <table className="min-w-full border-collapse">
+              <thead>
+                <tr className="border-b border-gray-150/30 dark:border-white/5 text-[12px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase bg-gray-50/20 dark:bg-white/2">
+                  <th className="py-5 px-7 text-left">Asset</th>
+                  <th className="py-5 px-7 text-right">Current Price</th>
+                  <th className="py-5 px-7 text-right">Target Price</th>
+                  <th className="py-5 px-7 text-left">Notes</th>
+                  <th className="py-5 px-7 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="divide-y divide-gray-150/30 dark:divide-white/5 text-[14px] font-semibold">
                 {watchlist.map((item) => {
-                  const isBelowTarget = item.targetBuyPrice && item.currentPrice <= item.targetBuyPrice;
-                  
+                  const belowTarget = item.targetBuyPrice && item.currentPrice <= item.targetBuyPrice;
                   return (
-                    <tr key={item.id} className={`hover:bg-gray-50 ${isBelowTarget ? 'bg-emerald-50' : ''}`}>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
+                    <tr
+                      key={item.id}
+                      className={`transition-colors ${
+                        belowTarget
+                          ? 'bg-indigo-500/3 dark:bg-indigo-500/5 hover:bg-indigo-500/6'
+                          : 'hover:bg-gray-50/30 dark:hover:bg-white/2'
+                      }`}
+                    >
+                      <td className="py-5 px-7">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/15 flex items-center justify-center text-[11px] font-extrabold text-violet-500 flex-shrink-0">
+                            {item.symbol.slice(0, 4)}
+                          </div>
                           <div>
-                            <div className="text-sm font-medium text-gray-900">{item.symbol}</div>
-                            <div className="text-xs text-gray-500">{item.assetName} • {item.assetType}</div>
+                            <p className="text-[15px] font-extrabold text-slate-900 dark:text-white">{item.symbol}</p>
+                            <p className="text-[12px] font-semibold text-slate-400">{item.assetName} · {item.assetType}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium text-gray-900">
+                      <td className="py-5 px-7 text-right font-bold text-slate-900 dark:text-white">
                         {formatCurrency(item.currentPrice)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right">
-                        <div className="text-sm text-gray-900">
-                          {item.targetBuyPrice ? formatCurrency(item.targetBuyPrice) : '-'}
-                        </div>
+                      <td className="py-5 px-7 text-right">
+                        <p className="font-bold text-slate-900 dark:text-white">
+                          {item.targetBuyPrice ? formatCurrency(item.targetBuyPrice) : '—'}
+                        </p>
                         {item.targetBuyPrice && (
-                          <div className={`text-xs ${isBelowTarget ? 'text-emerald-600 font-bold' : 'text-gray-500'}`}>
-                            {isBelowTarget ? 'TARGET REACHED!' : `${item.differenceFromTarget?.toFixed(1)}% away`}
-                          </div>
+                          <p className={`text-[12px] font-extrabold mt-0.5 flex items-center justify-end gap-1 ${
+                            belowTarget ? 'text-indigo-500 dark:text-indigo-400' : 'text-slate-400'
+                          }`}>
+                            {belowTarget ? (
+                              <>
+                                <Target size={11} />
+                                Target reached!
+                              </>
+                            ) : (
+                              `${item.differenceFromTarget?.toFixed(1)}% away`
+                            )}
+                          </p>
                         )}
                       </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-gray-500 truncate max-w-xs">{item.notes || '-'}</div>
+                      <td className="py-5 px-7">
+                        <p className="text-[13px] font-semibold text-slate-500 dark:text-slate-400 truncate max-w-xs">
+                          {item.notes || '—'}
+                        </p>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <td className="py-5 px-7 text-right">
                         <button
                           type="button"
                           onClick={() => handleDelete(item.id)}
-                          className="text-rose-600 hover:text-rose-900 transition-colors"
+                          className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/8 transition-all"
+                          aria-label="Remove from watchlist"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                         </button>
                       </td>
                     </tr>
@@ -158,87 +189,55 @@ const WatchlistPage = () => {
         )}
       </div>
 
-      {/* Modal */}
+      {/* Add to watchlist modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            className="absolute inset-0 h-full w-full cursor-default"
-            onClick={() => setIsModalOpen(false)}
-          />
-          <div className="relative z-[101] max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg bg-white p-6 text-left shadow-xl">
-              <h3 className="text-lg font-medium leading-6 text-gray-900 mb-5">Add to Watchlist</h3>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Symbol</label>
-                  <input
-                    type="text"
-                    value={symbol}
-                    onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm uppercase"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Asset Name</label>
-                  <input
-                    type="text"
-                    value={assetName}
-                    onChange={(e) => setAssetName(e.target.value)}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Asset Type</label>
-                  <select
-                    value={assetType}
-                    onChange={(e) => setAssetType(e.target.value)}
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md border"
-                  >
-                    <option value="STOCK">Stock</option>
-                    <option value="ETF">ETF</option>
-                    <option value="CRYPTO">Crypto</option>
-                    <option value="CUSTOM">Custom</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Target Buy Price (Optional)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={targetBuyPrice}
-                    onChange={(e) => setTargetBuyPrice(e.target.value)}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Notes (Optional)</label>
-                  <textarea
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
-                    rows={3}
-                  />
-                </div>
-                <div className="mt-5 sm:mt-6 sm:flex sm:flex-row-reverse">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-purple-600 text-base font-medium text-white hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-70"
-                  >
-                    {isSubmitting ? 'Saving...' : 'Save to Watchlist'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsModalOpen(false)}
-                    className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 sm:mt-0 sm:w-auto sm:text-sm"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+          <button type="button" aria-label="Close" className="absolute inset-0 cursor-default" onClick={() => setIsModalOpen(false)} />
+          <div className="relative z-[101] w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-950 border border-gray-200/50 dark:border-white/8 p-8 shadow-2xl">
+            <div className="flex items-center justify-between mb-7">
+              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Add to Watchlist</h3>
+              <button type="button" onClick={() => setIsModalOpen(false)} className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-white/8 transition-all" aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">Symbol</label>
+                <input type="text" value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} placeholder="AAPL" className={fieldClass} required />
+              </div>
+              <div>
+                <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">Asset Name</label>
+                <input type="text" value={assetName} onChange={(e) => setAssetName(e.target.value)} placeholder="Apple Inc." className={fieldClass} required />
+              </div>
+              <div>
+                <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">Asset Type</label>
+                <select value={assetType} onChange={(e) => setAssetType(e.target.value)} className={fieldClass}>
+                  <option value="STOCK">Stock</option>
+                  <option value="ETF">ETF</option>
+                  <option value="CRYPTO">Crypto</option>
+                  <option value="CUSTOM">Custom</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
+                  Target Buy Price <span className="text-slate-400 normal-case font-semibold">(optional)</span>
+                </label>
+                <input type="number" step="0.01" value={targetBuyPrice} onChange={(e) => setTargetBuyPrice(e.target.value)} placeholder="0.00" className={fieldClass} />
+              </div>
+              <div>
+                <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
+                  Notes <span className="text-slate-400 normal-case font-semibold">(optional)</span>
+                </label>
+                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Why you're watching this…" rows={3}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/60 dark:bg-white/5 text-slate-800 dark:text-slate-100 font-semibold text-[14px] placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/60 transition-all resize-none" />
+              </div>
+              <div className="flex gap-3 pt-2">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-3 rounded-xl border border-gray-200 dark:border-white/10 text-[14px] font-bold text-slate-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-all">Cancel</button>
+                <button type="submit" disabled={isSubmitting} className="flex-1 py-3 rounded-xl gradient-btn text-[14px] font-bold text-white disabled:opacity-60">
+                  {isSubmitting ? 'Adding…' : 'Add to Watchlist'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

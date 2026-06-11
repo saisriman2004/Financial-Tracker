@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { formatCurrency } from '../utils/formatCurrency';
-import { Plus, Trash2, TrendingUp, TrendingDown, Briefcase } from 'lucide-react';
+import { Plus, Trash2, TrendingUp, TrendingDown, Briefcase, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+
+const fieldClass =
+  'w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/60 dark:bg-white/5 text-slate-800 dark:text-slate-100 font-semibold text-[14px] placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/60 transition-all uppercase-input';
 
 const PortfolioPage = () => {
   const [holdings, setHoldings] = useState<any[]>([]);
@@ -10,7 +13,6 @@ const PortfolioPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Form State
   const [symbol, setSymbol] = useState('');
   const [assetName, setAssetName] = useState('');
   const [assetType, setAssetType] = useState('STOCK');
@@ -19,43 +21,31 @@ const PortfolioPage = () => {
 
   const fetchPortfolio = async () => {
     try {
-      const response = await api.get('/portfolio/holdings');
-      setHoldings(response.data);
-    } catch (error) {
+      const res = await api.get('/portfolio/holdings');
+      setHoldings(res.data);
+    } catch {
       toast.error('Failed to load portfolio');
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchPortfolio();
-  }, []);
+  useEffect(() => { fetchPortfolio(); }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!symbol || !assetName || !quantity || !averageBuyPrice) {
-      return toast.error('All fields are required');
-    }
-
+    if (!symbol || !assetName || !quantity || !averageBuyPrice) return toast.error('All fields are required');
     setIsSubmitting(true);
     try {
       await api.post('/portfolio/holdings', {
-        symbol,
-        assetName,
-        assetType,
+        symbol, assetName, assetType,
         quantity: parseFloat(quantity),
         averageBuyPrice: parseFloat(averageBuyPrice),
       });
-      toast.success('Asset added to portfolio');
+      toast.success('Asset added');
       fetchPortfolio();
       setIsModalOpen(false);
-      
-      // Reset form
-      setSymbol('');
-      setAssetName('');
-      setQuantity('');
-      setAverageBuyPrice('');
+      setSymbol(''); setAssetName(''); setQuantity(''); setAverageBuyPrice('');
     } catch (error: any) {
       toast.error(error.response?.data?.message || 'Error adding asset');
     } finally {
@@ -64,124 +54,153 @@ const PortfolioPage = () => {
   };
 
   const handleDelete = async (id: string) => {
-    if (window.confirm('Are you sure you want to sell/remove this holding?')) {
+    if (window.confirm('Remove this holding from your portfolio?')) {
       try {
         await api.delete(`/portfolio/holdings/${id}`);
         toast.success('Holding removed');
         fetchPortfolio();
-      } catch (error) {
+      } catch {
         toast.error('Failed to remove holding');
       }
     }
   };
 
-  const totalValue = holdings.reduce((sum, h) => sum + h.marketValue, 0);
-  const totalCost = holdings.reduce((sum, h) => sum + h.costBasis, 0);
+  const totalValue = holdings.reduce((s, h) => s + h.marketValue, 0);
+  const totalCost = holdings.reduce((s, h) => s + h.costBasis, 0);
   const totalUnrealized = totalValue - totalCost;
-  const totalUnrealizedPercent = totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0;
+  const totalPct = totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0;
+
+  const summaryStats = [
+    {
+      label: 'Total Market Value',
+      value: formatCurrency(totalValue),
+      sub: null,
+      accent: 'text-slate-900 dark:text-white',
+    },
+    {
+      label: 'Total Cost Basis',
+      value: formatCurrency(totalCost),
+      sub: null,
+      accent: 'text-slate-700 dark:text-slate-200',
+    },
+    {
+      label: 'Unrealized P&L',
+      value: `${totalUnrealized >= 0 ? '+' : ''}${formatCurrency(totalUnrealized)}`,
+      sub: `${totalPct >= 0 ? '+' : ''}${totalPct.toFixed(2)}%`,
+      accent: totalUnrealized >= 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-500',
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="scroll-snap-section p-8 space-y-8 select-none">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Investment Portfolio</h1>
-          <p className="text-gray-500 mt-1">Track your stocks, ETFs, and crypto.</p>
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Investment Portfolio</h1>
+          <p className="text-base font-semibold text-slate-400 dark:text-slate-500 mt-1.5">
+            Track your stocks, ETFs, and crypto in one place.
+          </p>
         </div>
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl gradient-btn text-base font-bold text-white shadow-md shadow-indigo-500/10 flex-shrink-0"
         >
-          <Plus size={20} className="mr-2" />
+          <Plus size={20} />
           Add Asset
         </button>
       </div>
 
-      {/* Portfolio Summary Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <p className="text-sm font-medium text-gray-500">Total Market Value</p>
-          <h3 className="text-3xl font-bold text-gray-900 mt-2">{formatCurrency(totalValue)}</h3>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <p className="text-sm font-medium text-gray-500">Total Cost Basis</p>
-          <h3 className="text-2xl font-bold text-gray-700 mt-2">{formatCurrency(totalCost)}</h3>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <p className="text-sm font-medium text-gray-500">Unrealized Gain / Loss</p>
-          <div className="flex items-center mt-2">
-            <h3 className={`text-2xl font-bold ${totalUnrealized >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
-              {totalUnrealized >= 0 ? '+' : ''}{formatCurrency(totalUnrealized)}
-            </h3>
-            <span className={`ml-3 px-2 py-1 rounded-md text-sm font-medium ${totalUnrealized >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-              {totalUnrealizedPercent >= 0 ? '+' : ''}{totalUnrealizedPercent.toFixed(2)}%
-            </span>
+      {/* Summary cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {summaryStats.map((stat, i) => (
+          <div key={i} className="glass rounded-3xl border border-gray-200/60 dark:border-white/5 p-6 hover:scale-[1.015] transition-all duration-300">
+            <p className="text-[12px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3">{stat.label}</p>
+            <p className={`text-2xl font-black ${stat.accent}`}>{stat.value}</p>
+            {stat.sub && (
+              <p className={`text-[13px] font-extrabold mt-1 ${stat.accent}`}>{stat.sub}</p>
+            )}
           </div>
-        </div>
+        ))}
       </div>
 
-      {/* Holdings Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      {/* Holdings table */}
+      <div className="glass rounded-3xl border border-gray-200/60 dark:border-white/5 overflow-hidden">
         {loading ? (
-          <div className="p-10 text-center text-gray-500">Loading portfolio...</div>
+          <div className="py-16 text-center">
+            <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-[14px] font-bold text-slate-400">Loading portfolio…</p>
+          </div>
         ) : holdings.length === 0 ? (
-          <div className="p-10 text-center">
-            <Briefcase className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-            <p className="text-gray-500">Your portfolio is empty. Add some assets to get started!</p>
+          <div className="py-20 text-center px-6">
+            <div className="w-16 h-16 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center mx-auto mb-5">
+              <Briefcase size={28} className="text-indigo-400" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-700 dark:text-slate-300 mb-2">Portfolio is empty</h3>
+            <p className="text-[13px] text-slate-400 mb-6">Add your first asset to start tracking your investments.</p>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl gradient-btn text-sm font-bold text-white"
+            >
+              <Plus size={16} />
+              Add your first asset
+            </button>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asset</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Price / Cost</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Market Value</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Gain / Loss</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            <table className="min-w-full border-collapse">
+              <thead>
+                <tr className="border-b border-gray-150/30 dark:border-white/5 text-[12px] font-extrabold text-slate-400 dark:text-slate-500 tracking-wider uppercase bg-gray-50/20 dark:bg-white/2">
+                  <th className="py-5 px-7 text-left">Asset</th>
+                  <th className="py-5 px-7 text-right">Qty</th>
+                  <th className="py-5 px-7 text-right">Price / Avg Buy</th>
+                  <th className="py-5 px-7 text-right">Market Value</th>
+                  <th className="py-5 px-7 text-right">Gain / Loss</th>
+                  <th className="py-5 px-7 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {holdings.map((holding) => {
-                  const isPositive = holding.unrealizedGainLoss >= 0;
+              <tbody className="divide-y divide-gray-150/30 dark:divide-white/5 text-[14px] font-semibold">
+                {holdings.map((h) => {
+                  const pos = h.unrealizedGainLoss >= 0;
                   return (
-                    <tr key={holding.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
+                    <tr key={h.id} className="hover:bg-gray-50/30 dark:hover:bg-white/2 transition-colors">
+                      <td className="py-5 px-7">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/15 flex items-center justify-center text-[11px] font-extrabold text-indigo-500 flex-shrink-0">
+                            {h.symbol.slice(0, 4)}
+                          </div>
                           <div>
-                            <div className="text-sm font-medium text-gray-900">{holding.symbol}</div>
-                            <div className="text-xs text-gray-500">{holding.assetName} • {holding.assetType}</div>
+                            <p className="text-[15px] font-extrabold text-slate-900 dark:text-white">{h.symbol}</p>
+                            <p className="text-[12px] font-semibold text-slate-400">{h.assetName} · {h.assetType}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm text-gray-900">
-                        {holding.quantity}
+                      <td className="py-5 px-7 text-right text-slate-700 dark:text-slate-300">{h.quantity}</td>
+                      <td className="py-5 px-7 text-right">
+                        <p className="font-bold text-slate-900 dark:text-white">{formatCurrency(h.currentPrice)}</p>
+                        <p className="text-[12px] text-slate-400">Avg {formatCurrency(h.averageBuyPrice)}</p>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right">
-                        <div className="text-sm text-gray-900">{formatCurrency(holding.currentPrice)}</div>
-                        <div className="text-xs text-gray-500">Avg: {formatCurrency(holding.averageBuyPrice)}</div>
+                      <td className="py-5 px-7 text-right font-extrabold text-slate-900 dark:text-white">
+                        {formatCurrency(h.marketValue)}
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium text-gray-900">
-                        {formatCurrency(holding.marketValue)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right">
-                        <div className={`text-sm flex items-center justify-end font-medium ${isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
-                          {isPositive ? <TrendingUp size={14} className="mr-1" /> : <TrendingDown size={14} className="mr-1" />}
-                          {formatCurrency(holding.unrealizedGainLoss)}
+                      <td className="py-5 px-7 text-right">
+                        <div className={`flex items-center justify-end gap-1 font-extrabold ${pos ? 'text-indigo-600 dark:text-indigo-400' : 'text-rose-500'}`}>
+                          {pos ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                          {formatCurrency(h.unrealizedGainLoss)}
                         </div>
-                        <div className={`text-xs ${isPositive ? 'text-emerald-500' : 'text-rose-500'}`}>
-                          {isPositive ? '+' : ''}{holding.unrealizedGainLossPercentage.toFixed(2)}%
-                        </div>
+                        <p className={`text-[12px] font-bold ${pos ? 'text-indigo-400' : 'text-rose-400'}`}>
+                          {pos ? '+' : ''}{h.unrealizedGainLossPercentage.toFixed(2)}%
+                        </p>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                      <td className="py-5 px-7 text-right">
                         <button
                           type="button"
-                          onClick={() => handleDelete(holding.id)}
-                          className="text-rose-600 hover:text-rose-900 transition-colors"
-                          title="Remove holding"
+                          onClick={() => handleDelete(h.id)}
+                          className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/8 transition-all"
+                          aria-label="Remove holding"
                         >
-                          <Trash2 size={16} />
+                          <Trash2 size={15} />
                         </button>
                       </td>
                     </tr>
@@ -193,90 +212,53 @@ const PortfolioPage = () => {
         )}
       </div>
 
-      {/* Modal */}
+      {/* Add asset modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
-          <button
-            type="button"
-            aria-label="Close modal"
-            className="absolute inset-0 h-full w-full cursor-default"
-            onClick={() => setIsModalOpen(false)}
-          />
-          <div className="relative z-[101] max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg bg-white p-6 text-left shadow-xl">
-              <h3 className="text-lg font-medium leading-6 text-gray-900 mb-5">Add Asset to Portfolio</h3>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Symbol (e.g. AAPL, BTC)</label>
-                  <input
-                    type="text"
-                    value={symbol}
-                    onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm uppercase"
-                    required
-                  />
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+          <button type="button" aria-label="Close" className="absolute inset-0 cursor-default" onClick={() => setIsModalOpen(false)} />
+          <div className="relative z-[101] w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-950 border border-gray-200/50 dark:border-white/8 p-8 shadow-2xl">
+            <div className="flex items-center justify-between mb-7">
+              <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Add Asset</h3>
+              <button type="button" onClick={() => setIsModalOpen(false)} className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-white/8 transition-all" aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {[
+                { label: 'Symbol', val: symbol, set: (v: string) => setSymbol(v.toUpperCase()), placeholder: 'AAPL', type: 'text' },
+                { label: 'Asset Name', val: assetName, set: setAssetName, placeholder: 'Apple Inc.', type: 'text' },
+              ].map((f) => (
+                <div key={f.label}>
+                  <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">{f.label}</label>
+                  <input type={f.type} value={f.val} onChange={(e) => f.set(e.target.value)} placeholder={f.placeholder} className={fieldClass} required />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Asset Name</label>
-                  <input
-                    type="text"
-                    value={assetName}
-                    onChange={(e) => setAssetName(e.target.value)}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Asset Type</label>
-                  <select
-                    value={assetType}
-                    onChange={(e) => setAssetType(e.target.value)}
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md border"
-                  >
-                    <option value="STOCK">Stock</option>
-                    <option value="ETF">ETF</option>
-                    <option value="CRYPTO">Crypto</option>
-                    <option value="CUSTOM">Custom</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Quantity</label>
-                  <input
-                    type="number"
-                    step="0.000001"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Average Buy Price</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={averageBuyPrice}
-                    onChange={(e) => setAverageBuyPrice(e.target.value)}
-                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                    required
-                  />
-                </div>
-                <div className="mt-5 sm:mt-6 sm:flex sm:flex-row-reverse">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-70"
-                  >
-                    {isSubmitting ? 'Saving...' : 'Save Asset'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsModalOpen(false)}
-                    className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 sm:mt-0 sm:w-auto sm:text-sm"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
+              ))}
+              <div>
+                <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">Asset Type</label>
+                <select value={assetType} onChange={(e) => setAssetType(e.target.value)} className={fieldClass}>
+                  <option value="STOCK">Stock</option>
+                  <option value="ETF">ETF</option>
+                  <option value="CRYPTO">Crypto</option>
+                  <option value="CUSTOM">Custom</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">Quantity</label>
+                <input type="number" step="0.000001" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="0" className={fieldClass} required />
+              </div>
+              <div>
+                <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">Average Buy Price</label>
+                <input type="number" step="0.01" value={averageBuyPrice} onChange={(e) => setAverageBuyPrice(e.target.value)} placeholder="0.00" className={fieldClass} required />
+              </div>
+              <div className="flex gap-3 pt-2">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 py-3 rounded-xl border border-gray-200 dark:border-white/10 text-[14px] font-bold text-slate-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-all">
+                  Cancel
+                </button>
+                <button type="submit" disabled={isSubmitting} className="flex-1 py-3 rounded-xl gradient-btn text-[14px] font-bold text-white disabled:opacity-60">
+                  {isSubmitting ? 'Adding…' : 'Add Asset'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
