@@ -24,8 +24,11 @@ interface TransactionFormProps {
 
 const CATEGORIES = [
   'Salary', 'Freelance', 'Gift', 'Food', 'Transport', 'School',
-  'Entertainment', 'Shopping', 'Rent', 'Subscriptions', 'Health', 'Travel', 'Other'
+  'Entertainment', 'Shopping', 'Rent', 'Subscriptions', 'Health', 'Travel', 'Other',
 ];
+
+const fieldClass =
+  'w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/60 dark:bg-white/5 text-slate-800 dark:text-slate-100 font-semibold text-[14px] placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/60 transition-all';
 
 const TransactionForm: React.FC<TransactionFormProps> = ({
   isOpen,
@@ -52,10 +55,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
 
   useEffect(() => {
     if (initialData) {
-      reset({
-        ...initialData,
-        date: new Date(initialData.date).toISOString().split('T')[0],
-      });
+      reset({ ...initialData, date: new Date(initialData.date).toISOString().split('T')[0] });
     } else {
       reset({
         type: 'EXPENSE',
@@ -70,96 +70,134 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+      {/* Backdrop close */}
       <button
         type="button"
         aria-label="Close modal"
         className="absolute inset-0 h-full w-full cursor-default"
         onClick={onClose}
       />
-      <div className="relative z-[101] max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white p-6 text-left shadow-xl">
-          <div className="flex justify-between items-center mb-5">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">
-              {initialData ? 'Edit Transaction' : 'Add Transaction'}
-            </h3>
-            <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-500">
-              <X size={24} />
+
+      {/* Modal panel */}
+      <div className="relative z-[101] w-full max-w-md overflow-y-auto max-h-[90vh] rounded-3xl bg-white dark:bg-slate-950 border border-gray-200/50 dark:border-white/8 p-8 shadow-2xl shadow-black/50">
+
+        {/* Header */}
+        <div className="flex items-center justify-between mb-7">
+          <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
+            {initialData ? 'Edit Transaction' : 'Add Transaction'}
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-white/8 transition-all"
+            aria-label="Close"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          {/* Type */}
+          <div>
+            <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
+              Type
+            </label>
+            <select {...register('type')} className={fieldClass}>
+              <option value="EXPENSE">Expense</option>
+              <option value="INCOME">Income</option>
+            </select>
+          </div>
+
+          {/* Amount */}
+          <div>
+            <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
+              Amount
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              placeholder="0.00"
+              {...register('amount', { valueAsNumber: true })}
+              className={`${fieldClass} ${errors.amount ? 'border-rose-500/60' : ''}`}
+            />
+            {errors.amount && (
+              <p className="mt-1.5 text-[12px] font-semibold text-rose-500">{errors.amount.message}</p>
+            )}
+          </div>
+
+          {/* Category */}
+          <div>
+            <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
+              Category
+            </label>
+            <select
+              {...register('category')}
+              className={`${fieldClass} ${errors.category ? 'border-rose-500/60' : ''}`}
+            >
+              <option value="">Select a category</option>
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+            {errors.category && (
+              <p className="mt-1.5 text-[12px] font-semibold text-rose-500">{errors.category.message}</p>
+            )}
+          </div>
+
+          {/* Date */}
+          <div>
+            <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
+              Date
+            </label>
+            <input
+              type="date"
+              {...register('date')}
+              className={`${fieldClass} ${errors.date ? 'border-rose-500/60' : ''}`}
+            />
+            {errors.date && (
+              <p className="mt-1.5 text-[12px] font-semibold text-rose-500">{errors.date.message}</p>
+            )}
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
+              Description <span className="text-slate-400 normal-case font-semibold">(optional)</span>
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Grocery run, Netflix subscription…"
+              {...register('description')}
+              className={fieldClass}
+            />
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-transparent text-[14px] font-bold text-slate-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-all"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="flex-1 py-3 rounded-xl gradient-btn text-[14px] font-bold text-white disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none"
+            >
+              {isLoading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Saving…
+                </span>
+              ) : (
+                initialData ? 'Update' : 'Add Transaction'
+              )}
             </button>
           </div>
-          
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Type</label>
-              <select
-                {...register('type')}
-                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm rounded-md border"
-              >
-                <option value="EXPENSE">Expense</option>
-                <option value="INCOME">Income</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Amount</label>
-              <input
-                type="number"
-                step="0.01"
-                {...register('amount', { valueAsNumber: true })}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              />
-              {errors.amount && <p className="mt-1 text-sm text-red-600">{errors.amount.message}</p>}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Category</label>
-              <select
-                {...register('category')}
-                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm rounded-md border"
-              >
-                <option value="">Select a category</option>
-                {CATEGORIES.map(c => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-              {errors.category && <p className="mt-1 text-sm text-red-600">{errors.category.message}</p>}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Date</label>
-              <input
-                type="date"
-                {...register('date')}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              />
-              {errors.date && <p className="mt-1 text-sm text-red-600">{errors.date.message}</p>}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Description (Optional)</label>
-              <input
-                type="text"
-                {...register('description')}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
-              />
-            </div>
-
-            <div className="mt-5 sm:mt-6 sm:flex sm:flex-row-reverse">
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-emerald-600 text-base font-medium text-white hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 sm:ml-3 sm:w-auto sm:text-sm disabled:opacity-70"
-              >
-                {isLoading ? 'Saving...' : 'Save'}
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 sm:mt-0 sm:w-auto sm:text-sm"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
+        </form>
       </div>
     </div>
   );
