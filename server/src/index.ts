@@ -1,10 +1,10 @@
-import dotenv from 'dotenv';
+import 'dotenv/config';
 import app from './app';
-
-dotenv.config();
+import { getStockProviderStatus } from './services/stockMarketService';
 
 const PORT = process.env.PORT || 5001;
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
+  console.log('Stock provider status:', getStockProviderStatus());
 });

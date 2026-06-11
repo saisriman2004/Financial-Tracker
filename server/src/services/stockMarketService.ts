@@ -1,4 +1,7 @@
 import { prisma } from '../prisma/client';
+import dotenv from 'dotenv';
+
+dotenv.config({ override: true });
 
 type QuoteResult =
   | {
