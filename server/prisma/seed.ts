@@ -25,6 +25,8 @@ async function main() {
   await prisma.budget.deleteMany({ where: { userId: user.id } });
   await prisma.savingsGoal.deleteMany({ where: { userId: user.id } });
   await prisma.portfolioHolding.deleteMany({ where: { userId: user.id } });
+  await prisma.portfolioTransaction.deleteMany({ where: { userId: user.id } });
+  await prisma.watchlistItem.deleteMany({ where: { userId: user.id } });
 
   // 3. Seed Transactions
   const date = new Date();
@@ -69,6 +71,14 @@ async function main() {
     data: [
       { userId: user.id, symbol: 'AAPL', assetName: 'Apple Inc.', assetType: 'STOCK', quantity: 10, averageBuyPrice: 150.00, currentPrice: 175.50 },
       { userId: user.id, symbol: 'BTC', assetName: 'Bitcoin', assetType: 'CRYPTO', quantity: 0.05, averageBuyPrice: 40000.00, currentPrice: 68500.00 },
+    ],
+  });
+
+  // 7. Seed Watchlist
+  await prisma.watchlistItem.createMany({
+    data: [
+      { userId: user.id, symbol: 'MSFT', assetName: 'Microsoft Corp.', assetType: 'STOCK', targetBuyPrice: 390.00, currentPrice: 420.20, notes: 'Watch for AI infrastructure pullbacks.' },
+      { userId: user.id, symbol: 'VOO', assetName: 'Vanguard S&P 500 ETF', assetType: 'ETF', targetBuyPrice: 450.00, currentPrice: 470.50, notes: 'Long-term core ETF candidate.' },
     ],
   });
 
