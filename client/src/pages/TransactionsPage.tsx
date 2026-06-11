@@ -86,8 +86,9 @@ const TransactionsPage = () => {
       </div>
 
       {loading ? (
-        <div className="rounded-2xl border border-gray-200/50 dark:border-white/5 bg-white/40 dark:bg-white/5 p-12 text-center text-slate-500 font-bold text-lg shadow-sm">
-          Loading transactions...
+        <div className="glass rounded-3xl border border-gray-200/60 dark:border-white/5 py-20 text-center">
+          <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-[14px] font-bold text-slate-400">Loading transactions…</p>
         </div>
       ) : (
         <TransactionTable
