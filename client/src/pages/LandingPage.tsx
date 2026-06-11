@@ -236,9 +236,9 @@ const LandingPage = () => {
             {/* Stat row */}
             <div className="grid grid-cols-3 gap-4 mb-6">
               {[
-                { l: 'Total Balance',   v: '$208,450', t: '↑ 14.2%' },
-                { l: 'Monthly Income',  v: '$12,400',  t: '↑ 8.1%'  },
-                { l: 'Saved this month', v: '$3,200',  t: '↑ 22%'   },
+                { l: 'Total Balance',   v: '$0', t: 'Clean slate' },
+                { l: 'Monthly Income',  v: '$0', t: 'Add income'  },
+                { l: 'Expenses',        v: '$0', t: 'Track activity' },
               ].map(s => (
                 <div key={s.l} className="rounded-2xl bg-white/3 border border-white/6 p-4">
                   <p className="text-[10px] font-bold text-white/30 uppercase tracking-widest mb-2">{s.l}</p>
@@ -263,8 +263,8 @@ const LandingPage = () => {
                 ))}
               </div>
               <div className="flex justify-between mt-2.5">
-                {['J','F','M','A','M','J','J','A','S','O','N','D'].map(m => (
-                  <span key={m} className="text-[9px] font-bold text-white/20">{m}</span>
+                {['J','F','M','A','M','J','J','A','S','O','N','D'].map((m, index) => (
+                  <span key={`${m}-${index}`} className="text-[9px] font-bold text-white/20">{m}</span>
                 ))}
               </div>
             </div>
@@ -277,7 +277,7 @@ const LandingPage = () => {
           </div>
           <div className="absolute -bottom-4 -left-3 glass-dark px-3 py-2 rounded-xl border border-white/10 hidden md:flex items-center gap-2">
             <TrendingUp size={11} className="text-white/60" />
-            <span className="text-[11px] font-bold text-white/60">+14.2% this year</span>
+            <span className="text-[11px] font-bold text-white/60">Real data only</span>
           </div>
         </div>
 
@@ -400,10 +400,10 @@ const LandingPage = () => {
 
               <div className="grid grid-cols-2 gap-3 mb-5">
                 {[
-                  { l: 'Health Score',   v: '95 / 100', hi: true  },
-                  { l: 'Weather',        v: 'Sunny',    hi: false },
-                  { l: '30-day Balance', v: '$214,200', hi: false },
-                  { l: 'Savings Rate',   v: '28%',      hi: true  },
+                  { l: 'Health Score',   v: 'Ready', hi: true  },
+                  { l: 'Weather',        v: 'Pending', hi: false },
+                  { l: '30-day Balance', v: '$0', hi: false },
+                  { l: 'Savings Rate',   v: '0%', hi: true  },
                 ].map((item, i) => (
                   <div key={i} className="p-4 rounded-2xl bg-white/3 border border-white/6">
                     <p className="text-[10px] text-white/30 uppercase tracking-widest font-bold mb-1.5">{item.l}</p>
@@ -418,7 +418,7 @@ const LandingPage = () => {
                   <span className="text-[10px] font-black text-white/40 uppercase tracking-widest">AI signal</span>
                 </div>
                 <p className="text-[13px] text-white/55 leading-relaxed font-medium">
-                  "Excellent savings trajectory. Maintain current trends to reach retirement target 4 months ahead of schedule."
+                  Add transactions, budgets, and goals to generate suggestions from your actual financial activity.
                 </p>
               </div>
             </div>

@@ -1,7 +1,15 @@
 import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
-import { getMarketQuote } from '../services/marketDataService';
+import { getOptionalStockPrice } from '../services/stockMarketService';
+
+const safeStockPrice = async (symbol: string) => {
+  try {
+    return await getOptionalStockPrice(symbol);
+  } catch {
+    return null;
+  }
+};
 
 export const getWatchlist = async (req: AuthRequest, res: Response) => {
   try {
@@ -11,10 +19,12 @@ export const getWatchlist = async (req: AuthRequest, res: Response) => {
 
     const updatedItems = await Promise.all(
       watchlistItems.map(async (item) => {
-        const currentPrice = await getMarketQuote(item.symbol);
+        const livePrice = await safeStockPrice(item.symbol);
+        const currentPrice = livePrice ?? item.currentPrice;
         return {
           ...item,
           currentPrice,
+          priceSource: livePrice === null ? 'stored' : 'live',
           differenceFromTarget: item.targetBuyPrice 
             ? ((currentPrice - item.targetBuyPrice) / item.targetBuyPrice) * 100 
             : null,
@@ -36,7 +46,16 @@ export const addWatchlistItem = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ message: 'Symbol, asset name, and type are required' });
     }
 
-    const currentPrice = await getMarketQuote(symbol);
+    const targetPrice = targetBuyPrice === undefined || targetBuyPrice === null || targetBuyPrice === ''
+      ? null
+      : Number(targetBuyPrice);
+
+    if (targetPrice !== null && (!Number.isFinite(targetPrice) || targetPrice < 0)) {
+      return res.status(400).json({ message: 'Target price must be zero or greater' });
+    }
+
+    const livePrice = await safeStockPrice(symbol);
+    const currentPrice = livePrice ?? targetPrice ?? 0;
 
     const item = await prisma.watchlistItem.create({
       data: {
@@ -44,9 +63,9 @@ export const addWatchlistItem = async (req: AuthRequest, res: Response) => {
         symbol: symbol.toUpperCase(),
         assetName,
         assetType,
-        targetBuyPrice: targetBuyPrice ? parseFloat(targetBuyPrice) : null,
+        targetBuyPrice: targetPrice,
         currentPrice,
-        notes: notes || null,
+        notes: notes ?? null,
       },
     });
 

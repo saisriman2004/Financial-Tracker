@@ -65,6 +65,19 @@ model WatchlistItem {
   updatedAt      DateTime @updatedAt
 }
 
+model StockQuoteCache {
+  id        String   @id @default(uuid())
+  provider  String
+  symbol    String
+  price     Float
+  currency  String   @default("USD")
+  fetchedAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([provider, symbol])
+}
+
 model Budget {
   id          String   @id @default(uuid())
   userId      String

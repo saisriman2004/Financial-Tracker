@@ -17,18 +17,27 @@ export const getTransactions = async (req: AuthRequest, res: Response) => {
 export const createTransaction = async (req: AuthRequest, res: Response) => {
   try {
     const { type, amount, category, description, date } = req.body;
+    const parsedAmount = Number(amount);
 
-    if (!type || !amount || !category || !date) {
+    if (!type || amount === undefined || amount === null || !category || !date) {
       return res.status(400).json({ message: 'Please provide all required fields' });
+    }
+
+    if (!['INCOME', 'EXPENSE'].includes(type)) {
+      return res.status(400).json({ message: 'Transaction type must be INCOME or EXPENSE' });
+    }
+
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      return res.status(400).json({ message: 'Amount must be a positive number' });
     }
 
     const transaction = await prisma.transaction.create({
       data: {
         userId: req.user!.id,
         type,
-        amount: parseFloat(amount),
+        amount: parsedAmount,
         category,
-        description,
+        description: description ?? null,
         date: new Date(date),
       },
     });
@@ -43,6 +52,7 @@ export const updateTransaction = async (req: AuthRequest, res: Response) => {
   try {
     const id = String(req.params.id);
     const { type, amount, category, description, date } = req.body;
+    const parsedAmount = amount !== undefined ? Number(amount) : undefined;
 
     const transaction = await prisma.transaction.findUnique({
       where: { id },
@@ -56,12 +66,20 @@ export const updateTransaction = async (req: AuthRequest, res: Response) => {
       return res.status(401).json({ message: 'User not authorized' });
     }
 
+    if (type !== undefined && !['INCOME', 'EXPENSE'].includes(type)) {
+      return res.status(400).json({ message: 'Transaction type must be INCOME or EXPENSE' });
+    }
+
+    if (parsedAmount !== undefined && (!Number.isFinite(parsedAmount) || parsedAmount <= 0)) {
+      return res.status(400).json({ message: 'Amount must be a positive number' });
+    }
+
     const updatedTransaction = await prisma.transaction.update({
       where: { id },
       data: {
-        type: type || transaction.type,
-        amount: amount ? parseFloat(amount) : transaction.amount,
-        category: category || transaction.category,
+        type: type ?? transaction.type,
+        amount: parsedAmount ?? transaction.amount,
+        category: category ?? transaction.category,
         description: description !== undefined ? description : transaction.description,
         date: date ? new Date(date) : transaction.date,
       },

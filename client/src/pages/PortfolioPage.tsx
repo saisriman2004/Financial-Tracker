@@ -41,8 +41,8 @@ const PortfolioPage = () => {
     catch { toast.error('Failed to remove holding'); }
   };
 
-  const totalValue    = holdings.reduce((s,h) => s + h.marketValue, 0);
-  const totalCost     = holdings.reduce((s,h) => s + h.costBasis,   0);
+  const totalValue    = holdings.reduce((s,h) => s + (h.marketValue ?? 0), 0);
+  const totalCost     = holdings.reduce((s,h) => s + (h.costBasis ?? 0),   0);
   const totalUnreal   = totalValue - totalCost;
   const totalPct      = totalCost > 0 ? (totalUnreal / totalCost) * 100 : 0;
 
@@ -107,7 +107,10 @@ const PortfolioPage = () => {
                         </div>
                       </td>
                       <td className="py-4 px-6 text-right text-white/50">{h.quantity}</td>
-                      <td className="py-4 px-6 text-right"><p className="font-bold text-white/70">{formatCurrency(h.currentPrice)}</p><p className="text-[11px] text-white/30">Avg {formatCurrency(h.averageBuyPrice)}</p></td>
+                      <td className="py-4 px-6 text-right">
+                        <p className="font-bold text-white/70">{formatCurrency(h.currentPrice)}</p>
+                        <p className="text-[11px] text-white/30">{h.priceSource === 'live' ? 'Live quote' : 'Stored price'} · Avg {formatCurrency(h.averageBuyPrice)}</p>
+                      </td>
                       <td className="py-4 px-6 text-right font-extrabold text-white/80">{formatCurrency(h.marketValue)}</td>
                       <td className="py-4 px-6 text-right">
                         <div className={`flex items-center justify-end gap-1 font-extrabold ${pos ? 'text-positive' : 'text-negative'}`}>
@@ -138,7 +141,7 @@ const PortfolioPage = () => {
             </div>
             <form onSubmit={handleSubmit} className="space-y-5">
               <div><label className={labelCls}>Symbol</label><input type="text" value={symbol} onChange={e => setSymbol(e.target.value.toUpperCase())} placeholder="AAPL" className={fieldCls} required /></div>
-              <div><label className={labelCls}>Asset name</label><input type="text" value={assetName} onChange={e => setAssetName(e.target.value)} placeholder="Apple Inc." className={fieldCls} required /></div>
+              <div><label className={labelCls}>Asset name</label><input type="text" value={assetName} onChange={e => setAssetName(e.target.value)} placeholder="Company or asset name" className={fieldCls} required /></div>
               <div><label className={labelCls}>Type</label><select value={assetType} onChange={e => setAssetType(e.target.value)} className={fieldCls}><option value="STOCK">Stock</option><option value="ETF">ETF</option><option value="CRYPTO">Crypto</option><option value="CUSTOM">Custom</option></select></div>
               <div><label className={labelCls}>Quantity</label><input type="number" step="0.000001" value={quantity} onChange={e => setQuantity(e.target.value)} placeholder="0" className={fieldCls} required /></div>
               <div><label className={labelCls}>Avg buy price</label><input type="number" step="0.01" value={avgBuy} onChange={e => setAvgBuy(e.target.value)} placeholder="0.00" className={fieldCls} required /></div>

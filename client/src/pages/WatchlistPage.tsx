@@ -83,7 +83,10 @@ const WatchlistPage = () => {
                           <div><p className="text-[14px] font-bold text-white/80">{item.symbol}</p><p className="text-[11px] text-white/30">{item.assetName} · {item.assetType}</p></div>
                         </div>
                       </td>
-                      <td className="py-4 px-6 text-right font-bold text-white/70">{formatCurrency(item.currentPrice)}</td>
+                      <td className="py-4 px-6 text-right">
+                        <p className="font-bold text-white/70">{item.currentPrice ? formatCurrency(item.currentPrice) : 'Not connected'}</p>
+                        <p className="text-[11px] text-white/25">{item.priceSource === 'live' ? 'Live quote' : 'Quote provider optional'}</p>
+                      </td>
                       <td className="py-4 px-6 text-right">
                         <p className="font-bold text-white/70">{item.targetBuyPrice ? formatCurrency(item.targetBuyPrice) : '—'}</p>
                         {item.targetBuyPrice && (
@@ -115,7 +118,7 @@ const WatchlistPage = () => {
             </div>
             <form onSubmit={handleSubmit} className="space-y-5">
               <div><label className={labelCls}>Symbol</label><input type="text" value={symbol} onChange={e => setSymbol(e.target.value.toUpperCase())} placeholder="AAPL" className={fieldCls} required /></div>
-              <div><label className={labelCls}>Asset name</label><input type="text" value={assetName} onChange={e => setAssetName(e.target.value)} placeholder="Apple Inc." className={fieldCls} required /></div>
+              <div><label className={labelCls}>Asset name</label><input type="text" value={assetName} onChange={e => setAssetName(e.target.value)} placeholder="Company or asset name" className={fieldCls} required /></div>
               <div><label className={labelCls}>Type</label><select value={assetType} onChange={e => setAssetType(e.target.value)} className={fieldCls}><option value="STOCK">Stock</option><option value="ETF">ETF</option><option value="CRYPTO">Crypto</option><option value="CUSTOM">Custom</option></select></div>
               <div><label className={labelCls}>Target price <span className="normal-case font-normal text-white/20">(optional)</span></label><input type="number" step="0.01" value={targetPrice} onChange={e => setTargetPrice(e.target.value)} placeholder="0.00" className={fieldCls} /></div>
               <div><label className={labelCls}>Notes <span className="normal-case font-normal text-white/20">(optional)</span></label><textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder="Why you're watching this…" rows={3} className="w-full px-4 py-3 rounded-xl border border-white/10 bg-white/4 text-white font-medium text-[14px] placeholder-white/20 focus:outline-none focus:ring-1 focus:ring-white/25 focus:border-white/25 transition-all resize-none" /></div>
