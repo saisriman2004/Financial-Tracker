@@ -4,197 +4,111 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
 
-const transactionSchema = z.object({
-  type: z.enum(['INCOME', 'EXPENSE']),
-  amount: z.number().positive({ message: 'Amount must be positive' }),
-  category: z.string().min(1, { message: 'Category is required' }),
+const schema = z.object({
+  type:        z.enum(['INCOME', 'EXPENSE']),
+  amount:      z.number().positive({ message: 'Amount must be positive' }),
+  category:    z.string().min(1, { message: 'Category is required' }),
   description: z.string().optional(),
-  date: z.string().min(1, { message: 'Date is required' }),
+  date:        z.string().min(1, { message: 'Date is required' }),
 });
-
-export type TransactionFormValues = z.infer<typeof transactionSchema>;
-
-interface TransactionFormProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSubmit: (data: TransactionFormValues) => Promise<void>;
-  initialData?: any;
-  isLoading: boolean;
-}
+export type TransactionFormValues = z.infer<typeof schema>;
 
 const CATEGORIES = [
-  'Salary', 'Freelance', 'Gift', 'Food', 'Transport', 'School',
-  'Entertainment', 'Shopping', 'Rent', 'Subscriptions', 'Health', 'Travel', 'Other',
+  'Salary','Freelance','Gift','Food','Transport','School',
+  'Entertainment','Shopping','Rent','Subscriptions','Health','Travel','Other',
 ];
 
-const fieldClass =
-  'w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/60 dark:bg-white/5 text-slate-800 dark:text-slate-100 font-semibold text-[14px] placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/60 transition-all';
+const fieldCls =
+  'w-full px-4 py-3 rounded-xl border border-white/10 bg-white/4 text-white font-medium text-[14px] placeholder-white/20 focus:outline-none focus:ring-1 focus:ring-white/25 focus:border-white/25 transition-all';
 
-const TransactionForm: React.FC<TransactionFormProps> = ({
-  isOpen,
-  onClose,
-  onSubmit,
-  initialData,
-  isLoading,
-}) => {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<TransactionFormValues>({
-    resolver: zodResolver(transactionSchema),
-    defaultValues: {
-      type: 'EXPENSE',
-      amount: undefined,
-      category: '',
-      description: '',
-      date: new Date().toISOString().split('T')[0],
-    },
-  });
+interface Props {
+  isOpen:      boolean;
+  onClose:     () => void;
+  onSubmit:    (data: TransactionFormValues) => Promise<void>;
+  initialData?: any;
+  isLoading:   boolean;
+}
+
+const TransactionForm: React.FC<Props> = ({ isOpen, onClose, onSubmit, initialData, isLoading }) => {
+  const { register, handleSubmit, reset, formState: { errors } } =
+    useForm<TransactionFormValues>({
+      resolver: zodResolver(schema),
+      defaultValues: { type: 'EXPENSE', amount: undefined, category: '', description: '', date: new Date().toISOString().split('T')[0] },
+    });
 
   useEffect(() => {
-    if (initialData) {
-      reset({ ...initialData, date: new Date(initialData.date).toISOString().split('T')[0] });
-    } else {
-      reset({
-        type: 'EXPENSE',
-        amount: undefined,
-        category: '',
-        description: '',
-        date: new Date().toISOString().split('T')[0],
-      });
-    }
+    if (initialData) reset({ ...initialData, date: new Date(initialData.date).toISOString().split('T')[0] });
+    else reset({ type: 'EXPENSE', amount: undefined, category: '', description: '', date: new Date().toISOString().split('T')[0] });
   }, [initialData, reset, isOpen]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-      {/* Backdrop close */}
-      <button
-        type="button"
-        aria-label="Close modal"
-        className="absolute inset-0 h-full w-full cursor-default"
-        onClick={onClose}
-      />
-
-      {/* Modal panel */}
-      <div className="relative z-[101] w-full max-w-md overflow-y-auto max-h-[90vh] rounded-3xl bg-white dark:bg-slate-950 border border-gray-200/50 dark:border-white/8 p-8 shadow-2xl shadow-black/50">
-
-        {/* Header */}
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <button type="button" aria-label="Close" className="absolute inset-0 cursor-default" onClick={onClose} />
+      <div className="relative z-[101] w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0e0e0e] border border-white/10 p-8 shadow-2xl">
         <div className="flex items-center justify-between mb-7">
-          <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
-            {initialData ? 'Edit Transaction' : 'Add Transaction'}
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-white/8 transition-all"
-            aria-label="Close"
-          >
-            <X size={18} />
+          <h3 className="text-xl font-extrabold text-white">{initialData ? 'Edit Transaction' : 'Add Transaction'}</h3>
+          <button type="button" onClick={onClose}
+            className="p-2 rounded-xl text-white/30 hover:text-white/70 hover:bg-white/6 transition-all" aria-label="Close">
+            <X size={17} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           {/* Type */}
           <div>
-            <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
-              Type
-            </label>
-            <select {...register('type')} className={fieldClass}>
+            <label className="block text-[11px] font-bold text-white/35 mb-2 uppercase tracking-widest">Type</label>
+            <select {...register('type')} className={fieldCls + ' [&>option]:bg-[#0e0e0e]'}>
               <option value="EXPENSE">Expense</option>
               <option value="INCOME">Income</option>
             </select>
           </div>
-
           {/* Amount */}
           <div>
-            <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
-              Amount
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              placeholder="0.00"
+            <label className="block text-[11px] font-bold text-white/35 mb-2 uppercase tracking-widest">Amount</label>
+            <input type="number" step="0.01" placeholder="0.00"
               {...register('amount', { valueAsNumber: true })}
-              className={`${fieldClass} ${errors.amount ? 'border-rose-500/60' : ''}`}
-            />
-            {errors.amount && (
-              <p className="mt-1.5 text-[12px] font-semibold text-rose-500">{errors.amount.message}</p>
-            )}
+              className={`${fieldCls} ${errors.amount ? 'border-red-500/40' : ''}`} />
+            {errors.amount && <p className="mt-1.5 text-[12px] text-red-400/70">{errors.amount.message}</p>}
           </div>
-
           {/* Category */}
           <div>
-            <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
-              Category
-            </label>
-            <select
-              {...register('category')}
-              className={`${fieldClass} ${errors.category ? 'border-rose-500/60' : ''}`}
-            >
+            <label className="block text-[11px] font-bold text-white/35 mb-2 uppercase tracking-widest">Category</label>
+            <select {...register('category')} className={`${fieldCls} [&>option]:bg-[#0e0e0e] ${errors.category ? 'border-red-500/40' : ''}`}>
               <option value="">Select a category</option>
-              {CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
+              {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            {errors.category && (
-              <p className="mt-1.5 text-[12px] font-semibold text-rose-500">{errors.category.message}</p>
-            )}
+            {errors.category && <p className="mt-1.5 text-[12px] text-red-400/70">{errors.category.message}</p>}
           </div>
-
           {/* Date */}
           <div>
-            <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
-              Date
-            </label>
-            <input
-              type="date"
-              {...register('date')}
-              className={`${fieldClass} ${errors.date ? 'border-rose-500/60' : ''}`}
-            />
-            {errors.date && (
-              <p className="mt-1.5 text-[12px] font-semibold text-rose-500">{errors.date.message}</p>
-            )}
+            <label className="block text-[11px] font-bold text-white/35 mb-2 uppercase tracking-widest">Date</label>
+            <input type="date" {...register('date')}
+              className={`${fieldCls} ${errors.date ? 'border-red-500/40' : ''}`} />
+            {errors.date && <p className="mt-1.5 text-[12px] text-red-400/70">{errors.date.message}</p>}
           </div>
-
           {/* Description */}
           <div>
-            <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
-              Description <span className="text-slate-400 normal-case font-semibold">(optional)</span>
+            <label className="block text-[11px] font-bold text-white/35 mb-2 uppercase tracking-widest">
+              Description <span className="normal-case font-normal text-white/20">(optional)</span>
             </label>
-            <input
-              type="text"
-              placeholder="e.g. Grocery run, Netflix subscription…"
-              {...register('description')}
-              className={fieldClass}
-            />
+            <input type="text" placeholder="e.g. Grocery run, Netflix…" {...register('description')} className={fieldCls} />
           </div>
 
-          {/* Actions */}
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-transparent text-[14px] font-bold text-slate-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-all"
-            >
+          <div className="flex gap-3 pt-1">
+            <button type="button" onClick={onClose}
+              className="flex-1 py-3 rounded-xl border border-white/10 text-[13px] font-bold text-white/50 hover:text-white/80 hover:bg-white/5 transition-all">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="flex-1 py-3 rounded-xl gradient-btn text-[14px] font-bold text-white disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none"
-            >
+            <button type="submit" disabled={isLoading}
+              className="flex-1 py-3 rounded-xl btn-primary text-[13px] font-bold">
               {isLoading ? (
                 <span className="flex items-center justify-center gap-2">
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
                   Saving…
                 </span>
-              ) : (
-                initialData ? 'Update' : 'Add Transaction'
-              )}
+              ) : initialData ? 'Update' : 'Add Transaction'}
             </button>
           </div>
         </form>

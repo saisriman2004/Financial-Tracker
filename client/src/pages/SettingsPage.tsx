@@ -1,265 +1,148 @@
 import React, { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../context/ThemeContext';
-import { User, Bell, Shield, Check } from 'lucide-react';
+import { User, Bell, Shield, Check, Sun, Moon } from 'lucide-react';
 
 type Tab = 'profile' | 'notifications' | 'security';
-
 const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-  { id: 'profile',       label: 'Profile',       icon: <User size={17} />    },
-  { id: 'notifications', label: 'Notifications',  icon: <Bell size={17} />    },
-  { id: 'security',      label: 'Security',       icon: <Shield size={17} />  },
+  { id: 'profile',       label: 'Profile',       icon: <User   size={16} /> },
+  { id: 'notifications', label: 'Notifications',  icon: <Bell   size={16} /> },
+  { id: 'security',      label: 'Security',       icon: <Shield size={16} /> },
 ];
-
-const inputClass =
-  'w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/60 dark:bg-white/5 text-slate-800 dark:text-slate-100 font-semibold text-[14px] placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/60 transition-all';
+const fieldCls = 'w-full px-4 py-3 rounded-xl border border-white/10 bg-white/4 text-white font-medium text-[14px] placeholder-white/20 focus:outline-none focus:ring-1 focus:ring-white/25 focus:border-white/25 transition-all disabled:opacity-40 disabled:cursor-not-allowed';
+const labelCls = 'block text-[11px] font-bold text-white/35 mb-2 uppercase tracking-widest';
 
 const SettingsPage = () => {
   const { user } = useAuth();
   const { darkMode, toggleTheme } = useTheme();
-  const [activeTab, setActiveTab] = useState<Tab>('profile');
+  const [tab, setTab] = useState<Tab>('profile');
 
   return (
-    <div className="scroll-snap-section p-8 space-y-8 select-none">
-      {/* Header */}
+    <div className="p-8 space-y-8 select-none">
       <div>
-        <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white">Settings</h1>
-        <p className="text-base font-semibold text-slate-400 dark:text-slate-500 mt-1.5">
-          Manage your account and preferences.
-        </p>
+        <h1 className="text-3xl font-extrabold text-white">Settings</h1>
+        <p className="text-[14px] font-medium text-white/35 mt-1.5">Manage your account and preferences.</p>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-7">
-
-        {/* ── Sidebar nav ─────────────────────────────── */}
-        <div className="w-full md:w-60 flex-shrink-0">
-          <nav className="glass rounded-2xl border border-gray-200/60 dark:border-white/5 p-2 space-y-1">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-[14px] font-bold transition-all duration-200 ${
-                  activeTab === tab.id
-                    ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-gray-100/60 dark:hover:bg-white/5 border border-transparent'
-                }`}
-              >
-                <span className={activeTab === tab.id ? 'text-indigo-500' : 'text-slate-400'}>
-                  {tab.icon}
-                </span>
-                {tab.label}
+      <div className="flex flex-col md:flex-row gap-6">
+        {/* Sidebar nav */}
+        <div className="w-full md:w-52 flex-shrink-0">
+          <nav className="rounded-2xl border border-white/7 bg-white/[0.02] p-2 space-y-0.5">
+            {tabs.map(t => (
+              <button key={t.id} type="button" onClick={() => setTab(t.id)}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all ${
+                  tab === t.id
+                    ? 'bg-white/10 text-white border border-white/12'
+                    : 'text-white/40 hover:text-white/70 hover:bg-white/5 border border-transparent'
+                }`}>
+                <span className={tab === t.id ? 'text-white/70' : 'text-white/25'}>{t.icon}</span>
+                {t.label}
               </button>
             ))}
           </nav>
         </div>
 
-        {/* ── Content panel ───────────────────────────── */}
-        <div className="flex-1 glass rounded-3xl border border-gray-200/60 dark:border-white/5 p-8">
+        {/* Content */}
+        <div className="flex-1 rounded-2xl border border-white/7 bg-white/[0.025] p-8">
 
-          {/* ── Profile ───────────────────────────────── */}
-          {activeTab === 'profile' && (
-            <div className="space-y-8">
+          {/* Profile */}
+          {tab === 'profile' && (
+            <div className="space-y-7">
               <div>
-                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mb-1">Profile Settings</h2>
-                <p className="text-[14px] text-slate-400 font-medium">Update your name and manage your account details.</p>
+                <h2 className="text-xl font-extrabold text-white mb-1">Profile</h2>
+                <p className="text-[13px] text-white/35">Update your name and appearance.</p>
               </div>
-
-              {/* Avatar section */}
               <div className="flex items-center gap-5">
-                <div className="w-18 h-18 w-[72px] h-[72px] rounded-2xl bg-gradient-to-tr from-violet-500 to-indigo-500 text-white font-black text-2xl flex items-center justify-center shadow-lg shadow-indigo-500/20 flex-shrink-0">
+                <div className="w-16 h-16 rounded-2xl border border-white/12 bg-white/8 text-white font-black text-2xl flex items-center justify-center flex-shrink-0">
                   {user?.name?.charAt(0)?.toUpperCase() || 'U'}
                 </div>
                 <div>
-                  <p className="text-base font-bold text-slate-900 dark:text-white">{user?.name || 'Your Name'}</p>
-                  <p className="text-[13px] text-slate-400 mt-0.5">{user?.email || 'your@email.com'}</p>
-                  <button
-                    type="button"
-                    className="mt-2.5 px-4 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-[13px] font-bold text-slate-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-white/5 transition-all"
-                  >
-                    Change photo
-                  </button>
+                  <p className="text-[14px] font-bold text-white/80">{user?.name || 'Your Name'}</p>
+                  <p className="text-[12px] text-white/35 mt-0.5">{user?.email || 'your@email.com'}</p>
+                  <button type="button" className="mt-2 px-3 py-1.5 rounded-lg border border-white/10 text-[12px] font-semibold text-white/40 hover:text-white/70 hover:bg-white/5 transition-all">Change photo</button>
                 </div>
               </div>
-
-              {/* Form */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
-                    Full Name
-                  </label>
-                  <input type="text" defaultValue={user?.name || ''} className={inputClass} placeholder="John Doe" />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    defaultValue={user?.email || ''}
-                    disabled
-                    className={`${inputClass} opacity-50 cursor-not-allowed`}
-                  />
-                </div>
+                <div><label className={labelCls}>Full name</label><input type="text" defaultValue={user?.name || ''} className={fieldCls} placeholder="John Doe" /></div>
+                <div><label className={labelCls}>Email</label><input type="email" defaultValue={user?.email || ''} disabled className={fieldCls} /></div>
               </div>
-
-              {/* Theme toggle */}
-              <div className="flex items-center justify-between p-5 rounded-2xl bg-gray-50/60 dark:bg-white/4 border border-gray-200/60 dark:border-white/6">
+              {/* Theme */}
+              <div className="flex items-center justify-between p-5 rounded-2xl border border-white/7 bg-white/3">
                 <div>
-                  <p className="text-[14px] font-bold text-slate-800 dark:text-slate-200">Appearance</p>
-                  <p className="text-[13px] text-slate-400 mt-0.5">
-                    Currently: <span className="font-bold text-indigo-500">{darkMode ? 'Dark mode' : 'Light mode'}</span>
-                  </p>
+                  <p className="text-[14px] font-bold text-white/70">Appearance</p>
+                  <p className="text-[12px] text-white/30 mt-0.5">Currently <span className="font-bold text-white/50">{darkMode ? 'Dark' : 'Light'}</span> mode</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  className="relative inline-flex h-7 w-14 items-center rounded-full bg-gray-200 dark:bg-slate-800 transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                  role="switch"
-                  aria-checked={darkMode}
-                >
-                  <span className="sr-only">Toggle dark mode</span>
-                  <span
-                    className={`${
-                      darkMode ? 'translate-x-8 bg-indigo-500' : 'translate-x-1 bg-white'
-                    } inline-flex h-5 w-5 transform rounded-full shadow-md transition-transform duration-300 items-center justify-center text-[10px]`}
-                  >
-                    {darkMode ? '🌙' : '☀️'}
-                  </span>
+                <button type="button" onClick={toggleTheme}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/12 bg-white/5 text-[13px] font-bold text-white/50 hover:text-white/80 hover:bg-white/8 transition-all">
+                  {darkMode ? <Sun size={15} /> : <Moon size={15} />}
+                  {darkMode ? 'Switch to Light' : 'Switch to Dark'}
                 </button>
               </div>
-
-              <div className="pt-2 border-t border-gray-200/50 dark:border-white/8 flex justify-end">
-                <button
-                  type="button"
-                  className="px-6 py-3 rounded-xl gradient-btn text-[14px] font-bold text-white"
-                >
-                  Save changes
-                </button>
+              <div className="pt-4 border-t border-white/7 flex justify-end">
+                <button type="button" className="px-6 py-3 rounded-xl btn-primary text-[13px] font-bold">Save changes</button>
               </div>
             </div>
           )}
 
-          {/* ── Notifications ─────────────────────────── */}
-          {activeTab === 'notifications' && (
+          {/* Notifications */}
+          {tab === 'notifications' && (
             <div className="space-y-7">
               <div>
-                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mb-1">Notifications</h2>
-                <p className="text-[14px] text-slate-400 font-medium">Choose what alerts you want to receive.</p>
+                <h2 className="text-xl font-extrabold text-white mb-1">Notifications</h2>
+                <p className="text-[13px] text-white/35">Choose what alerts you receive.</p>
               </div>
-
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {[
-                  {
-                    id: 'budget-alerts',
-                    title: 'Budget Alerts',
-                    desc: 'Get notified when you exceed 80% of a monthly budget limit.',
-                    defaultChecked: true,
-                  },
-                  {
-                    id: 'goal-progress',
-                    title: 'Goal Progress',
-                    desc: 'Weekly updates on your savings goals and milestones.',
-                    defaultChecked: true,
-                  },
-                  {
-                    id: 'market-news',
-                    title: 'Market Insights',
-                    desc: 'Weekly summaries of market trends affecting your portfolio.',
-                    defaultChecked: false,
-                  },
-                  {
-                    id: 'anomaly-alerts',
-                    title: 'Spending Anomalies',
-                    desc: 'Instant alert when Money Lab detects an unusual expense spike.',
-                    defaultChecked: true,
-                  },
-                ].map((item) => (
-                  <label
-                    key={item.id}
-                    htmlFor={item.id}
-                    className="flex items-start gap-4 p-5 rounded-2xl bg-gray-50/60 dark:bg-white/4 border border-gray-200/60 dark:border-white/6 cursor-pointer hover:border-indigo-500/20 transition-all group"
-                  >
+                  { id: 'budget',   label: 'Budget Alerts',     desc: 'Notify when 80% of a budget limit is reached.',     def: true  },
+                  { id: 'goals',    label: 'Goal Progress',      desc: 'Weekly updates on your savings goal progress.',     def: true  },
+                  { id: 'market',   label: 'Market Insights',    desc: 'Weekly summaries of trends affecting your portfolio.', def: false },
+                  { id: 'anomaly',  label: 'Spending Anomalies', desc: 'Alert when an unusual expense spike is detected.',   def: true  },
+                ].map(item => (
+                  <label key={item.id} htmlFor={item.id}
+                    className="flex items-start gap-4 p-5 rounded-2xl border border-white/7 bg-white/[0.02] cursor-pointer hover:border-white/14 transition-all">
                     <div className="relative mt-0.5">
-                      <input
-                        id={item.id}
-                        name={item.id}
-                        type="checkbox"
-                        defaultChecked={item.defaultChecked}
-                        className="peer sr-only"
-                      />
-                      <div className="w-5 h-5 rounded-md border-2 border-gray-300 dark:border-white/20 peer-checked:border-indigo-500 peer-checked:bg-indigo-500 transition-all flex items-center justify-center">
-                        <Check size={11} className="text-white opacity-0 peer-checked:opacity-100" />
+                      <input id={item.id} type="checkbox" defaultChecked={item.def} className="peer sr-only" />
+                      <div className="w-5 h-5 rounded-md border-2 border-white/15 peer-checked:border-white/60 peer-checked:bg-white/15 transition-all flex items-center justify-center">
+                        <Check size={10} className="text-white/70 opacity-0 peer-checked:opacity-100" />
                       </div>
                     </div>
                     <div>
-                      <p className="text-[14px] font-bold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                        {item.title}
-                      </p>
-                      <p className="text-[13px] text-slate-400 mt-0.5">{item.desc}</p>
+                      <p className="text-[14px] font-bold text-white/70">{item.label}</p>
+                      <p className="text-[12px] text-white/35 mt-0.5">{item.desc}</p>
                     </div>
                   </label>
                 ))}
               </div>
-
-              <div className="pt-2 border-t border-gray-200/50 dark:border-white/8 flex justify-end">
-                <button type="button" className="px-6 py-3 rounded-xl gradient-btn text-[14px] font-bold text-white">
-                  Save preferences
-                </button>
+              <div className="pt-4 border-t border-white/7 flex justify-end">
+                <button type="button" className="px-6 py-3 rounded-xl btn-primary text-[13px] font-bold">Save preferences</button>
               </div>
             </div>
           )}
 
-          {/* ── Security ──────────────────────────────── */}
-          {activeTab === 'security' && (
+          {/* Security */}
+          {tab === 'security' && (
             <div className="space-y-7">
               <div>
-                <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mb-1">Security</h2>
-                <p className="text-[14px] text-slate-400 font-medium">Update your password to keep your account safe.</p>
+                <h2 className="text-xl font-extrabold text-white mb-1">Security</h2>
+                <p className="text-[13px] text-white/35">Update your password.</p>
               </div>
-
               <div className="max-w-sm space-y-5">
-                {[
-                  { id: 'current-pw', label: 'Current Password', auto: 'current-password' },
-                  { id: 'new-pw',     label: 'New Password',     auto: 'new-password'     },
-                  { id: 'confirm-pw', label: 'Confirm New Password', auto: 'new-password' },
-                ].map((field) => (
-                  <div key={field.id}>
-                    <label
-                      htmlFor={field.id}
-                      className="block text-[13px] font-bold text-slate-600 dark:text-slate-300 mb-2 uppercase tracking-wide"
-                    >
-                      {field.label}
-                    </label>
-                    <input
-                      id={field.id}
-                      type="password"
-                      autoComplete={field.auto}
-                      placeholder="••••••••"
-                      className={inputClass}
-                    />
-                  </div>
+                {[{ id: 'cur', label: 'Current password', auto: 'current-password' },{ id: 'new', label: 'New password', auto: 'new-password' },{ id: 'con', label: 'Confirm new password', auto: 'new-password' }].map(f => (
+                  <div key={f.id}><label htmlFor={f.id} className={labelCls}>{f.label}</label><input id={f.id} type="password" autoComplete={f.auto} placeholder="••••••••" className={fieldCls} /></div>
                 ))}
               </div>
-
-              <div className="p-5 rounded-2xl bg-amber-500/6 border border-amber-500/15 flex gap-3">
-                <Shield size={18} className="text-amber-400 flex-shrink-0 mt-0.5" />
+              <div className="p-5 rounded-2xl border border-white/7 bg-white/3 flex gap-3">
+                <Shield size={16} className="text-white/35 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-[14px] font-bold text-amber-300">Password requirements</p>
-                  <p className="text-[13px] text-slate-400 mt-0.5">
-                    Use at least 8 characters, including a number and a special character for a strong password.
-                  </p>
+                  <p className="text-[13px] font-bold text-white/55">Password requirements</p>
+                  <p className="text-[12px] text-white/30 mt-0.5">At least 8 characters including a number and special character.</p>
                 </div>
               </div>
-
-              <div className="pt-2 border-t border-gray-200/50 dark:border-white/8 flex justify-end">
-                <button type="button" className="px-6 py-3 rounded-xl gradient-btn text-[14px] font-bold text-white">
-                  Update password
-                </button>
+              <div className="pt-4 border-t border-white/7 flex justify-end">
+                <button type="button" className="px-6 py-3 rounded-xl btn-primary text-[13px] font-bold">Update password</button>
               </div>
             </div>
           )}
-
         </div>
       </div>
     </div>
