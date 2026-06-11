@@ -70,8 +70,8 @@ const PortfolioPage = () => {
         ].map((s,i) => (
           <div key={i} className="rounded-2xl border border-white/7 bg-white/[0.025] p-6 card-hover">
             <p className="text-[11px] font-bold text-white/25 uppercase tracking-widest mb-2">{s.l}</p>
-            <p className={`text-2xl font-black ${s.s !== undefined ? (s.pos ? 'text-white/80' : 'text-white/45') : 'text-white/80'}`}>{s.v}</p>
-            {s.s && <p className={`text-[12px] font-extrabold mt-1 ${s.pos ? 'text-white/50' : 'text-white/30'}`}>{s.s}</p>}
+            <p className={`text-2xl font-black ${s.pos !== undefined ? (s.pos ? 'text-positive' : 'text-negative') : 'text-white/80'}`}>{s.v}</p>
+            {s.s && <p className={`text-[12px] font-extrabold mt-1 ${s.pos ? 'text-positive' : 'text-negative'}`} style={{ opacity: 0.7 }}>{s.s}</p>}
           </div>
         ))}
       </div>
@@ -110,11 +110,11 @@ const PortfolioPage = () => {
                       <td className="py-4 px-6 text-right"><p className="font-bold text-white/70">{formatCurrency(h.currentPrice)}</p><p className="text-[11px] text-white/30">Avg {formatCurrency(h.averageBuyPrice)}</p></td>
                       <td className="py-4 px-6 text-right font-extrabold text-white/80">{formatCurrency(h.marketValue)}</td>
                       <td className="py-4 px-6 text-right">
-                        <div className={`flex items-center justify-end gap-1 font-extrabold ${pos ? 'text-white/70' : 'text-white/35'}`}>
+                        <div className={`flex items-center justify-end gap-1 font-extrabold ${pos ? 'text-positive' : 'text-negative'}`}>
                           {pos ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
                           {formatCurrency(h.unrealizedGainLoss)}
                         </div>
-                        <p className={`text-[11px] font-bold ${pos ? 'text-white/45' : 'text-white/25'}`}>{pos?'+':''}{h.unrealizedGainLossPercentage.toFixed(2)}%</p>
+                        <p className={`text-[11px] font-bold ${pos ? 'text-positive' : 'text-negative'}`} style={{ opacity: 0.7 }}>{pos?'+':''}{h.unrealizedGainLossPercentage.toFixed(2)}%</p>
                       </td>
                       <td className="py-4 px-6 text-right">
                         <button type="button" onClick={() => handleDelete(h.id)} className="text-white/25 hover:text-red-400/60 transition-colors p-2 rounded-xl hover:bg-white/4" aria-label="Remove"><Trash2 size={14} /></button>

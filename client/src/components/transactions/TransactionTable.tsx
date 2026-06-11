@@ -51,9 +51,9 @@ const TransactionTable: React.FC<Props> = ({ transactions, onEdit, onDelete }) =
               <td className={tdCls + ' text-right'}>
                 <div className="flex items-center justify-end gap-1 font-bold">
                   {tx.type === 'INCOME'
-                    ? <ArrowUpRight size={14} className="text-white/60" />
-                    : <ArrowDownRight size={14} className="text-white/35" />}
-                  <span className={tx.type === 'INCOME' ? 'text-white/80' : 'text-white/50'}>
+                    ? <ArrowUpRight size={14} className="text-positive" />
+                    : <ArrowDownRight size={14} className="text-negative" />}
+                  <span className={tx.type === 'INCOME' ? 'text-positive' : 'text-negative'}>
                     {tx.type === 'INCOME' ? '+' : '-'}{formatCurrency(tx.amount)}
                   </span>
                 </div>

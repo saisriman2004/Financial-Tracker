@@ -229,23 +229,22 @@ html.light .input-dark:focus {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   SCROLL SNAP
+   SCROLL — inner app pages scroll freely, no snap
 ───────────────────────────────────────────────────────────── */
-.scroll-snap-y {
-  scroll-snap-type: y mandatory;
-  overflow-y: auto;
-  height: 100vh;
-}
-.scroll-snap-section {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
+/* scroll-snap-section is intentionally a no-op here so any
+   remaining usages in page files don't break layout */
+.scroll-snap-y { overflow-y: auto; }
+.scroll-snap-section { display: block; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ─────────────────────────────────────────────────────────────
+   SEMANTIC FINANCIAL COLORS — green = positive, red = negative
+───────────────────────────────────────────────────────────── */
+.text-positive { color: #4ade80; }   /* green-400 */
+.text-negative { color: #f87171; }   /* red-400   */
+.bg-positive   { background: rgba(74, 222, 128, 0.10); border-color: rgba(74, 222, 128, 0.20); }
+.bg-negative   { background: rgba(248, 113, 113, 0.10); border-color: rgba(248, 113, 113, 0.20); }
 
 /* ─────────────────────────────────────────────────────────────
    CARD HOVER
