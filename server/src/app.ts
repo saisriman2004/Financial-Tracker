@@ -11,13 +11,24 @@ import reportRoutes from './routes/reportRoutes';
 import stockRoutes from './routes/stockRoutes';
 import insightRoutes from './routes/insightRoutes';
 import { errorHandler } from './middleware/errorMiddleware';
+import { getAllowedOrigins, isProduction } from './utils/env';
 
 dotenv.config();
 
 const app = express();
+const allowedOrigins = getAllowedOrigins();
 
-app.use(cors());
-app.use(express.json());
+app.set('trust proxy', 1);
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || !isProduction || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
+  credentials: true,
+}));
+app.use(express.json({ limit: '1mb' }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
@@ -31,6 +42,14 @@ app.use('/api/insights', insightRoutes);
 
 app.get('/', (req, res) => {
   res.send('FinTrack Pro API is running...');
+});
+
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'fintrack-api',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.use(errorHandler);

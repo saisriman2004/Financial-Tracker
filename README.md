@@ -1,4 +1,4 @@
-# FinTrack Pro 📊
+# FinTrack Pro
 
 > A modern, production-ready full-stack personal finance and investment tracking platform.
 
@@ -6,26 +6,28 @@
 
 FinTrack Pro is a comprehensive SaaS application designed to help users take control of their financial future. It provides tools to track daily transactions, manage monthly budgets, set savings goals, and monitor investment portfolios.
 
-## Features ✨
+## Features
 
 *   **Robust Authentication**: Secure JWT-based user authentication and authorization.
 *   **Transaction Management**: Add, edit, and categorize daily income and expenses.
 *   **Budgeting**: Set and monitor monthly spending limits by category with progress tracking.
 *   **Savings Goals**: Create personalized savings goals and track your progress over time.
-*   **Investment Portfolio**: Track stocks, ETFs, and crypto with real-time market value calculations and unrealized gain/loss tracking.
-*   **Watchlist**: Keep an eye on potential assets and set target buy prices.
+*   **Investment Portfolio**: Track stocks, ETFs, crypto, current value, cost basis, and unrealized gain/loss.
+*   **Live Stock Quotes**: Optional Alpha Vantage integration with PostgreSQL quote caching.
+*   **Watchlist**: Monitor potential assets, target buy prices, and live/stored quote status.
 *   **Reports & Analytics**: Visualize your financial health with interactive charts.
 *   **Money Lab**: Turn raw transaction history into financial weather, future-self forecasts, recurring leak detection, anomaly radar, budget pacing, and goal autopilot suggestions.
+*   **Money Copilot Foundation**: Placeholder architecture for future RAG over transactions, budgets, goals, receipts, and user questions.
 *   **Responsive UI**: A beautiful, modern interface built with Tailwind CSS that works seamlessly across all devices.
 
-## Tech Stack 🛠️
+## Tech Stack
 
 **Frontend:**
-*   React 18
+*   React
 *   TypeScript
 *   Vite
 *   Tailwind CSS v4
-*   React Router v6
+*   React Router
 *   React Hook Form + Zod (Validation)
 *   Recharts (Data Visualization)
 *   Axios
@@ -35,14 +37,16 @@ FinTrack Pro is a comprehensive SaaS application designed to help users take con
 *   Express.js
 *   TypeScript
 *   Prisma ORM
-*   SQLite (Local Development) / PostgreSQL (Production ready)
+*   PostgreSQL
 *   JWT & Bcrypt (Security)
+*   Alpha Vantage stock quote provider
 
-## Getting Started 🚀
+## Getting Started
 
 ### Prerequisites
 *   Node.js (v18+)
 *   npm or yarn
+*   Docker Desktop for local PostgreSQL
 
 ### 1. Clone the repository
 ```bash
@@ -52,12 +56,14 @@ cd Financial-Tracker
 
 ### 2. Setup the Backend
 ```bash
+docker compose up -d db
+
 cd server
 npm install
 
 # Setup environment variables
 cp .env.example .env
-# Make sure to set a JWT_SECRET in your .env file
+# Set JWT_SECRET in your .env file
 
 # Setup the database
 npx prisma db push
@@ -87,13 +93,94 @@ npm run dev
 
 Set `VITE_API_URL` if your API is deployed somewhere other than `http://localhost:5001/api`.
 
-## Deployment 🌐
+## Stock Quotes
 
-The application is architected to be easily deployed to modern cloud platforms:
+Live quote support is optional and disabled by default so the app never pretends to have live data without credentials.
 
-1.  **Frontend (Vercel/Netlify)**: Connect your repository and set the root directory to `client`. Use `npm run build` as the build command.
-2.  **Backend (Render/Heroku/Railway)**: Connect your repository and set the root directory to `server`. Make sure to set up a PostgreSQL database and provide the `DATABASE_URL` and `JWT_SECRET` environment variables. Run `npm run build` followed by `npm start`.
+For Alpha Vantage:
 
-## License 📄
+```env
+STOCK_API_PROVIDER="alphavantage"
+STOCK_API_KEY="your_alpha_vantage_key"
+STOCK_QUOTE_CACHE_MINUTES=5
+```
+
+The backend exposes:
+
+* `GET /api/stocks/status`
+* `GET /api/stocks/quote/:symbol`
+
+Portfolio and watchlist pages automatically use live/cached quotes when configured. When no key exists, they fall back to stored prices and label them honestly.
+
+## Deployment
+
+Use a hosted PostgreSQL database and deploy the frontend/backend separately.
+
+### Backend Environment
+
+Set these on Render, Railway, Fly.io, or your backend host:
+
+```env
+NODE_ENV="production"
+PORT=5001
+DATABASE_URL="postgresql://..."
+JWT_SECRET="generate-a-long-random-secret"
+CLIENT_URL="https://your-frontend-domain.com"
+STOCK_API_PROVIDER="alphavantage"
+STOCK_API_KEY="your_alpha_vantage_key"
+STOCK_QUOTE_CACHE_MINUTES=5
+```
+
+Backend commands:
+
+```bash
+npm install
+npm run migrate:deploy
+npm run build
+npm start
+```
+
+Health check:
+
+```text
+GET /health
+```
+
+### Frontend Environment
+
+Set this on Vercel/Netlify:
+
+```env
+VITE_API_URL="https://your-backend-domain.com/api"
+```
+
+Frontend commands:
+
+```bash
+npm install
+npm run build
+```
+
+Publish directory:
+
+```text
+client/dist
+```
+
+### Final Pre-Deployment Check
+
+Run this before pushing/deploying:
+
+```bash
+cd server
+npm run build
+npm test
+
+cd ../client
+npm run build
+npm test
+```
+
+## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

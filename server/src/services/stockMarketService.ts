@@ -9,6 +9,7 @@ type QuoteResult =
       currency: string;
       cached: boolean;
       fetchedAt: string;
+      message?: string;
     }
   | {
       enabled: false;
@@ -21,9 +22,16 @@ type QuoteResult =
       message: string;
     };
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const DEFAULT_CACHE_TTL_MS = 5 * 60 * 1000;
 
 const normalizeSymbol = (symbol: string) => symbol.trim().toUpperCase();
+
+const getProvider = () => (process.env.STOCK_API_PROVIDER || 'disabled').toLowerCase();
+const getApiKey = () => process.env.STOCK_API_KEY?.trim();
+const getCacheTtlMs = () => {
+  const ttlMinutes = Number(process.env.STOCK_QUOTE_CACHE_MINUTES ?? 5);
+  return Number.isFinite(ttlMinutes) && ttlMinutes > 0 ? ttlMinutes * 60 * 1000 : DEFAULT_CACHE_TTL_MS;
+};
 
 const fetchAlphaVantageQuote = async (symbol: string, apiKey: string) => {
   const url = new URL('https://www.alphavantage.co/query');
@@ -40,7 +48,19 @@ const fetchAlphaVantageQuote = async (symbol: string, apiKey: string) => {
     'Global Quote'?: {
       '05. price'?: string;
     };
+    Note?: string;
+    Information?: string;
+    'Error Message'?: string;
   };
+
+  if (data.Note || data.Information) {
+    throw new Error(data.Note || data.Information);
+  }
+
+  if (data['Error Message']) {
+    throw new Error(data['Error Message']);
+  }
+
   const price = Number(data['Global Quote']?.['05. price']);
 
   if (!Number.isFinite(price) || price <= 0) {
@@ -50,10 +70,21 @@ const fetchAlphaVantageQuote = async (symbol: string, apiKey: string) => {
   return price;
 };
 
+export const getStockProviderStatus = () => {
+  const provider = getProvider();
+  const apiKey = getApiKey();
+  return {
+    provider,
+    enabled: provider !== 'disabled' && Boolean(apiKey),
+    cacheMinutes: Math.round(getCacheTtlMs() / 60000),
+    supportedProviders: ['alphavantage'],
+  };
+};
+
 export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
   const normalized = normalizeSymbol(symbol);
-  const provider = (process.env.STOCK_API_PROVIDER || 'disabled').toLowerCase();
-  const apiKey = process.env.STOCK_API_KEY;
+  const provider = getProvider();
+  const apiKey = getApiKey();
   const now = new Date();
 
   if (!normalized) {
@@ -69,8 +100,12 @@ export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
       currency: 'USD',
       cached: false,
       fetchedAt: now.toISOString(),
-      message: 'Stock quotes are disabled. Set STOCK_API_PROVIDER and STOCK_API_KEY to enable live quotes.',
+      message: 'Stock quotes are disabled. Set STOCK_API_PROVIDER=alphavantage and STOCK_API_KEY to enable live quotes.',
     };
+  }
+
+  if (provider !== 'alphavantage') {
+    throw new Error(`Unsupported stock API provider: ${provider}`);
   }
 
   const cached = await prisma.stockQuoteCache.findUnique({
@@ -82,7 +117,7 @@ export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
     },
   });
 
-  if (cached && now.getTime() - cached.fetchedAt.getTime() < CACHE_TTL_MS) {
+  if (cached && now.getTime() - cached.fetchedAt.getTime() < getCacheTtlMs()) {
     return {
       enabled: true,
       symbol: normalized,
@@ -92,10 +127,6 @@ export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
       cached: true,
       fetchedAt: cached.fetchedAt.toISOString(),
     };
-  }
-
-  if (provider !== 'alphavantage') {
-    throw new Error(`Unsupported stock API provider: ${provider}`);
   }
 
   const price = await fetchAlphaVantageQuote(normalized, apiKey);
@@ -136,4 +167,9 @@ export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
 export const getOptionalStockPrice = async (symbol: string) => {
   const quote = await getStockQuote(symbol);
   return quote.enabled ? quote.price : null;
+};
+
+export const getOptionalStockQuote = async (symbol: string) => {
+  const quote = await getStockQuote(symbol);
+  return quote.enabled ? quote : null;
 };

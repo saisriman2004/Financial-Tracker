@@ -1,6 +1,10 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/authMiddleware';
-import { getStockQuote } from '../services/stockMarketService';
+import { getStockProviderStatus, getStockQuote } from '../services/stockMarketService';
+
+export const getProviderStatus = async (req: AuthRequest, res: Response) => {
+  res.status(200).json(getStockProviderStatus());
+};
 
 export const getQuote = async (req: AuthRequest, res: Response) => {
   try {

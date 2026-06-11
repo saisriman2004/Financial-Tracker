@@ -1,11 +1,11 @@
 import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
-import { getOptionalStockPrice } from '../services/stockMarketService';
+import { getOptionalStockQuote } from '../services/stockMarketService';
 
-const safeStockPrice = async (symbol: string) => {
+const safeStockQuote = async (symbol: string) => {
   try {
-    return await getOptionalStockPrice(symbol);
+    return await getOptionalStockQuote(symbol);
   } catch {
     return null;
   }
@@ -19,12 +19,18 @@ export const getWatchlist = async (req: AuthRequest, res: Response) => {
 
     const updatedItems = await Promise.all(
       watchlistItems.map(async (item) => {
-        const livePrice = await safeStockPrice(item.symbol);
-        const currentPrice = livePrice ?? item.currentPrice;
+        const quote = await safeStockQuote(item.symbol);
+        const currentPrice = quote?.price ?? item.currentPrice;
+        if (quote && quote.price !== item.currentPrice) {
+          await prisma.watchlistItem.update({
+            where: { id: item.id },
+            data: { currentPrice: quote.price },
+          });
+        }
         return {
           ...item,
           currentPrice,
-          priceSource: livePrice === null ? 'stored' : 'live',
+          priceSource: quote ? (quote.cached ? 'cached' : 'live') : 'stored',
           differenceFromTarget: item.targetBuyPrice 
             ? ((currentPrice - item.targetBuyPrice) / item.targetBuyPrice) * 100 
             : null,
@@ -54,8 +60,8 @@ export const addWatchlistItem = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ message: 'Target price must be zero or greater' });
     }
 
-    const livePrice = await safeStockPrice(symbol);
-    const currentPrice = livePrice ?? targetPrice ?? 0;
+    const quote = await safeStockQuote(symbol);
+    const currentPrice = quote?.price ?? targetPrice ?? 0;
 
     const item = await prisma.watchlistItem.create({
       data: {
