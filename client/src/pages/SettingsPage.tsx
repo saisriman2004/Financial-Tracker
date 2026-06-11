@@ -70,13 +70,9 @@ const SettingsPage = () => {
               <div className="flex items-center justify-between p-5 rounded-2xl border border-white/7 bg-white/3">
                 <div>
                   <p className="text-[14px] font-bold text-white/70">Appearance</p>
-                  <p className="text-[12px] text-white/30 mt-0.5">Currently <span className="font-bold text-white/50">{darkMode ? 'Dark' : 'Light'}</span> mode</p>
+                  <p className="text-[12px] text-white/30 mt-0.5">Currently <span className="font-bold text-white/50">Dark mode</span></p>
                 </div>
-                <button type="button" onClick={toggleTheme}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/12 bg-white/5 text-[13px] font-bold text-white/50 hover:text-white/80 hover:bg-white/8 transition-all">
-                  {darkMode ? <Sun size={15} /> : <Moon size={15} />}
-                  {darkMode ? 'Switch to Light' : 'Switch to Dark'}
-                </button>
+                <span className="text-[12px] font-semibold text-white/25 border border-white/8 px-3 py-1.5 rounded-lg">Always dark</span>
               </div>
               <div className="pt-4 border-t border-white/7 flex justify-end">
                 <button type="button" className="px-6 py-3 rounded-xl btn-primary text-[13px] font-bold">Save changes</button>
