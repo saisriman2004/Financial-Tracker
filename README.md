@@ -1,186 +1,299 @@
 # FinTrack Pro
 
-> A modern, production-ready full-stack personal finance and investment tracking platform.
+A production-style full-stack personal finance and investment tracking platform built with React, TypeScript, Node.js, Express, Prisma, and PostgreSQL.
 
-![FinTrack Pro Demo](./client/public/vite.svg)
+FinTrack Pro helps users manage transactions, budgets, savings goals, portfolio holdings, watchlists, and financial insights from a clean, responsive financial dashboard.
 
-FinTrack Pro is a comprehensive SaaS application designed to help users take control of their financial future. It provides tools to track daily transactions, manage monthly budgets, set savings goals, and monitor investment portfolios.
+## Live Demo
 
-## Features
+Frontend: https://financial-tracker-two-fawn.vercel.app
+Backend Health Check: https://financial-backend-f085.onrender.com/health
 
-*   **Robust Authentication**: Secure JWT-based user authentication and authorization.
-*   **Transaction Management**: Add, edit, and categorize daily income and expenses.
-*   **Budgeting**: Set and monitor monthly spending limits by category with progress tracking.
-*   **Savings Goals**: Create personalized savings goals and track your progress over time.
-*   **Investment Portfolio**: Track stocks, ETFs, crypto, current value, cost basis, and unrealized gain/loss.
-*   **Live Stock Quotes**: Optional Alpha Vantage integration with PostgreSQL quote caching.
-*   **Watchlist**: Monitor potential assets, target buy prices, and live/stored quote status.
-*   **Reports & Analytics**: Visualize your financial health with interactive charts.
-*   **Money Lab**: Turn raw transaction history into financial weather, future-self forecasts, recurring leak detection, anomaly radar, budget pacing, and goal autopilot suggestions.
-*   **Money Copilot Foundation**: Placeholder architecture for future RAG over transactions, budgets, goals, receipts, and user questions.
-*   **Responsive UI**: A beautiful, modern interface built with Tailwind CSS that works seamlessly across all devices.
+## Overview
+
+FinTrack Pro is designed as a modern SaaS-style finance platform with a separated frontend, backend, and database architecture. The project focuses on secure authentication, structured financial data management, portfolio tracking, cached market quote integration, and deployment-ready engineering practices.
+
+The application includes a React/Vite frontend, a Node.js/Express API, Prisma ORM for type-safe database access, PostgreSQL for persistence, and a hosted deployment using Vercel, Render, and Neon PostgreSQL.
+
+## Preview
+
+### Dashboard
+
+The dashboard gives users a high-level view of income, expenses, balance, recent activity, portfolio value, and financial signals.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Transactions
+
+The transactions page allows users to manage income and expense records with categorized financial activity.
+
+![Transactions](docs/screenshots/transactions.png)
+
+### Investment Portfolio
+
+The portfolio page tracks asset quantities, average buy price, current value, cost basis, and unrealized profit or loss.
+
+![Portfolio](docs/screenshots/portfolio.png)
+
+### Reports & Analytics
+
+The analytics section provides visual summaries of financial activity and helps users understand spending and performance trends.
+
+![Analytics](docs/screenshots/analytics.png)
+
+### Money Lab
+
+Money Lab provides experimental financial intelligence features such as future projections, recurring leak detection, anomaly signals, budget risk indicators, and savings insights.
+
+![Money Lab](docs/screenshots/money%20lab.png)
+
+## Core Features
+
+* JWT-based authentication and protected API routes
+* Transaction tracking for income and expenses
+* Budget management by spending category
+* Savings goal tracking
+* Investment portfolio tracking
+* Asset watchlist support
+* Cached external market quote integration
+* Reports and visual analytics
+* Money Lab financial insight dashboard
+* Responsive dark-themed user interface
+* Hosted frontend, backend, and database deployment
+
+## Engineering Highlights
+
+* Full-stack TypeScript architecture
+* Modular Express API structure
+* Prisma ORM for schema-driven database access
+* PostgreSQL relational data modeling
+* JWT authentication with password hashing
+* Environment-based configuration for local and production environments
+* Health check endpoint for backend availability monitoring
+* Cached stock quote strategy to reduce external API calls
+* Frontend/backend separation for scalable deployment
+* Production deployment using managed cloud services
 
 ## Tech Stack
 
-**Frontend:**
-*   React
-*   TypeScript
-*   Vite
-*   Tailwind CSS v4
-*   React Router
-*   React Hook Form + Zod (Validation)
-*   Recharts (Data Visualization)
-*   Axios
+### Frontend
 
-**Backend:**
-*   Node.js
-*   Express.js
-*   TypeScript
-*   Prisma ORM
-*   PostgreSQL
-*   JWT & Bcrypt (Security)
-*   Alpha Vantage stock quote provider
+* React
+* TypeScript
+* Vite
+* Tailwind CSS
+* React Router
+* Axios
+* Recharts
+* React Hook Form
+* Zod
 
-## Getting Started
+### Backend
+
+* Node.js
+* Express.js
+* TypeScript
+* Prisma ORM
+* PostgreSQL
+* JWT authentication
+* Bcrypt password hashing
+* Alpha Vantage quote integration
+
+### Deployment
+
+* Frontend: Vercel
+* Backend: Render
+* Database: Neon PostgreSQL
+
+## Project Structure
+
+```txt
+Financial-Tracker/
+├── client/              # React + Vite frontend
+├── server/              # Express + Prisma backend
+├── docs/screenshots/    # README screenshots
+├── docker-compose.yml
+└── README.md
+```
+
+## Local Development
 
 ### Prerequisites
-*   Node.js (v18+)
-*   npm or yarn
-*   Docker Desktop for local PostgreSQL
 
-### 1. Clone the repository
+* Node.js 18+
+* npm
+* Docker Desktop
+* PostgreSQL database
+
+### Clone the repository
+
 ```bash
 git clone https://github.com/saisriman2004/Financial-Tracker.git
 cd Financial-Tracker
 ```
 
-### 2. Setup the Backend
-```bash
-docker compose up -d db
+### Start the database
 
+```bash
+docker compose up -d
+```
+
+### Set up the backend
+
+```bash
 cd server
 npm install
-
-# Setup environment variables
 cp .env.example .env
-# Set JWT_SECRET in your .env file
-
-# Setup the database
 npx prisma db push
 npx prisma generate
-
-# (Optional) Seed the database with demo data
 npm run seed
-
-# Or do both setup steps at once
-npm run setup:dev
-
-# Start the development server
 npm run dev
 ```
 
-The API runs on `http://localhost:5001` by default. Set `PORT` to override it.
-The seeded demo account is `demo@fintrack.com` with password `password123`.
+The backend runs locally on:
 
-### 3. Setup the Frontend
+```txt
+http://localhost:5001
+```
+
+### Set up the frontend
+
 ```bash
-cd client
+cd ../client
 npm install
-
-# Start the Vite development server
 npm run dev
 ```
 
-Set `VITE_API_URL` if your API is deployed somewhere other than `http://localhost:5001/api`.
+The frontend runs locally on:
 
-## Stock Quotes
-
-Live quote support is optional and disabled by default so the app never pretends to have live data without credentials.
-
-For Alpha Vantage:
-
-```env
-STOCK_API_PROVIDER="alphavantage"
-STOCK_API_KEY="your_alpha_vantage_key"
-STOCK_QUOTE_CACHE_MINUTES=5
+```txt
+http://localhost:5173
 ```
 
-The backend exposes:
+## Environment Variables
 
-* `GET /api/stocks/status`
-* `GET /api/stocks/quote/:symbol`
+### Backend
 
-Portfolio and watchlist pages automatically use live/cached quotes when configured. When no key exists, they fall back to stored prices and label them honestly.
-
-## Deployment
-
-Use a hosted PostgreSQL database and deploy the frontend/backend separately.
-
-### Backend Environment
-
-Set these on Render, Railway, Fly.io, or your backend host:
+Create a `.env` file inside the `server` folder.
 
 ```env
-NODE_ENV="production"
 PORT=5001
-DATABASE_URL="postgresql://..."
-JWT_SECRET="generate-a-long-random-secret"
-CLIENT_URL="https://your-frontend-domain.com"
+DATABASE_URL="postgresql://username:password@host:5432/database"
+JWT_SECRET="your-long-secret-key"
+NODE_ENV="development"
+
 STOCK_API_PROVIDER="alphavantage"
-STOCK_API_KEY="your_alpha_vantage_key"
+STOCK_API_KEY="your-alpha-vantage-api-key"
 STOCK_QUOTE_CACHE_MINUTES=5
 ```
 
-Backend commands:
+### Frontend
 
-```bash
-npm install
-npm run migrate:deploy
-npm run build
-npm start
-```
-
-Health check:
-
-```text
-GET /health
-```
-
-### Frontend Environment
-
-Set this on Vercel/Netlify:
+For deployed frontend environments, set:
 
 ```env
 VITE_API_URL="https://your-backend-domain.com/api"
 ```
 
-Frontend commands:
+## API Health Check
 
-```bash
-npm install
-npm run build
+The backend exposes a health check endpoint:
+
+```txt
+GET /health
 ```
 
-Publish directory:
+Example response:
 
-```text
-client/dist
+```json
+{
+  "status": "ok",
+  "service": "fintrack-api"
+}
 ```
 
-### Final Pre-Deployment Check
+## Market Quote Behavior
 
-Run this before pushing/deploying:
+FinTrack Pro supports optional external market quote data through Alpha Vantage. Quotes are cached in PostgreSQL to reduce unnecessary API calls and improve response speed.
 
-```bash
-cd server
-npm run build
-npm test
+If the quote provider is not configured, the application falls back to stored asset prices and labels the price source clearly in the UI.
 
-cd ../client
-npm run build
-npm test
+This project does not provide real-time trading-grade market data.
+
+## Deployment Architecture
+
+The current deployment uses separated managed services:
+
+```txt
+Frontend  → Vercel
+Backend   → Render
+Database  → Neon PostgreSQL
 ```
+
+This separation makes the application easier to deploy, debug, and scale independently.
+
+### Backend Production Variables
+
+```env
+NODE_ENV="production"
+DATABASE_URL="your-hosted-postgres-url"
+JWT_SECRET="your-production-secret"
+STOCK_API_PROVIDER="alphavantage"
+STOCK_API_KEY="your-alpha-vantage-api-key"
+STOCK_QUOTE_CACHE_MINUTES=5
+```
+
+### Frontend Production Variable
+
+```env
+VITE_API_URL="https://your-backend-domain.com/api"
+```
+
+## Security Notes
+
+* Environment files are ignored and should not be committed.
+* API keys and database URLs should only be stored as deployment environment variables.
+* Passwords are hashed before storage.
+* Protected backend routes require JWT authentication.
+* Production secrets should be rotated if exposed during development.
+
+## Roadmap
+
+Planned improvements include:
+
+* Email verification during account registration
+* Password reset flow with secure one-time tokens
+* Refresh token support for improved session management
+* Role-based access control for future admin features
+* CI/CD pipeline with automated build and test checks
+* Backend unit and integration test coverage
+* Frontend component and route testing
+* Request logging and production monitoring
+* Error tracking and alerting
+* API rate limiting and stronger request validation
+* Migration from Render/Vercel deployment to AWS infrastructure
+* AWS deployment using services such as ECS, App Runner, RDS, S3, CloudFront, and Route 53
+* Infrastructure-as-code setup for repeatable cloud deployments
+* Additional market data provider support
+* More advanced financial insight and forecasting features
+* Improved mobile responsiveness and accessibility
+
+## AWS Migration Plan
+
+A future production upgrade would move the current managed deployment to an AWS-based architecture:
+
+```txt
+Frontend CDN       → AWS S3 + CloudFront
+Backend API        → AWS App Runner or ECS Fargate
+Database           → Amazon RDS PostgreSQL
+Secrets            → AWS Secrets Manager
+Domain & DNS       → Route 53
+Monitoring         → CloudWatch
+CI/CD              → GitHub Actions + AWS deployment pipeline
+```
+
+This migration would improve production scalability, observability, and cloud engineering depth while keeping the current full-stack application architecture intact.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is for educational and portfolio purposes. All rights reserved.
