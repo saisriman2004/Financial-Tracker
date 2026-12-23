@@ -18,6 +18,8 @@ const WatchlistPage = lazy(() => import('./pages/WatchlistPage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const MoneyLabPage = lazy(() => import('./pages/MoneyLabPage'));
 const MoneyCopilotPage = lazy(() => import('./pages/MoneyCopilotPage'));
+const ImportPage = lazy(() => import('./pages/ImportPage'));
+const InsightsPage = lazy(() => import('./pages/InsightsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 
 const PageLoader = () => (
@@ -63,6 +65,8 @@ function App() {
           >
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/transactions" element={<TransactionsPage />} />
+            <Route path="/import" element={<ImportPage />} />
+            <Route path="/insights" element={<InsightsPage />} />
             <Route path="/budgets" element={<BudgetsPage />} />
             <Route path="/goals" element={<SavingsGoalsPage />} />
             <Route path="/portfolio" element={<PortfolioPage />} />
