@@ -34,3 +34,13 @@ describe('parsePdfLines', () => {
     expect(() => parsePdfLines(['Hello world'])).toThrow(/CSV\/Excel/);
   });
 });
+
+describe('chunkPages', async () => {
+  const { chunkPages } = await import('../../ai/pdfExtractor');
+  it('keeps small statements in one chunk and splits large ones', () => {
+    expect(chunkPages(['a', 'b'])).toHaveLength(1);
+    const chunks = chunkPages(['x'.repeat(30), 'y'.repeat(30)], 40);
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(chunks.join('').replace(/[^xy]/g, '')).toHaveLength(60);
+  });
+});
