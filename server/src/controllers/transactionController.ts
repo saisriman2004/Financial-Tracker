@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { learnCategory } from '../services/categorization';
 
 export const getTransactions = async (req: AuthRequest, res: Response) => {
   try {
@@ -51,7 +52,7 @@ export const createTransaction = async (req: AuthRequest, res: Response) => {
 export const updateTransaction = async (req: AuthRequest, res: Response) => {
   try {
     const id = String(req.params.id);
-    const { type, amount, category, description, date } = req.body;
+    const { type, amount, category, description, date, applyToSimilar } = req.body;
     const parsedAmount = amount !== undefined ? Number(amount) : undefined;
 
     const transaction = await prisma.transaction.findUnique({
@@ -74,6 +75,8 @@ export const updateTransaction = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ message: 'Amount must be a positive number' });
     }
 
+    const categoryChanged = Boolean(category) && category !== transaction.category;
+
     const updatedTransaction = await prisma.transaction.update({
       where: { id },
       data: {
@@ -82,10 +85,20 @@ export const updateTransaction = async (req: AuthRequest, res: Response) => {
         category: category ?? transaction.category,
         description: description !== undefined ? description : transaction.description,
         date: date ? new Date(date) : transaction.date,
+        ...(categoryChanged ? { categorySource: 'USER' } : {}),
       },
     });
 
-    res.status(200).json(updatedTransaction);
+    // Personalization: remember this choice for future imports from the same merchant.
+    let similarUpdated = 0;
+    if (categoryChanged && updatedTransaction.description) {
+      const result = await learnCategory(req.user!.id, updatedTransaction.description, category, {
+        applyToExisting: applyToSimilar === true,
+      });
+      similarUpdated = result.updated;
+    }
+
+    res.status(200).json({ ...updatedTransaction, similarUpdated });
   } catch (error: any) {
     res.status(500).json({ message: error.message });
   }

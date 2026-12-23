@@ -1,0 +1,11 @@
+# Secrets: never commit environment files (API keys, database URLs, JWT secrets)
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# OS / editor noise
+.DS_Store
