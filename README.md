@@ -58,6 +58,10 @@ Money Lab provides experimental financial intelligence features such as future p
 * Cached external market quote integration
 * Reports and visual analytics
 * Money Lab financial insight dashboard
+* Statement import from CSV, Excel (.xlsx) and PDF bank/card statements
+* Personalized AI categorization that learns from your corrections
+* Interactive monthly Spending Insights dashboard with AI-generated insights
+* Money Copilot: an AI agent that answers questions from your real data
 * Responsive dark-themed user interface
 * Hosted frontend, backend, and database deployment
 
@@ -170,6 +174,55 @@ The frontend runs locally on:
 http://localhost:5173
 ```
 
+## AI Statement Import & Insights
+
+### Import Statements (`/import`)
+
+Upload a CSV, Excel or PDF statement (up to 10 MB). The server parses it in memory, never stores the file, and returns a preview to review before anything is saved:
+
+* **Parsing**: header detection past any preamble, signed-amount or debit/credit columns, day-first vs month-first dates, and credit-card style exports where purchases are positive. PDF statements are read by AI when a key is set, otherwise by pattern matching.
+* **Duplicate detection**: rows already imported (same day, type, amount and merchant) are flagged and unchecked.
+* **Undo**: every import is a batch that can be removed in one click.
+
+### Personalized categorization
+
+Each row is categorized in priority order:
+
+1. **Your rules**: merchants you have corrected before always use your category.
+2. **Your history**: merchants you have categorized consistently are reused.
+3. **AI (OpenAI)**: only for unknown merchants, with one request per merchant rather than per row. The prompt includes your custom categories and your own past decisions as examples.
+4. **Keyword rules**: fallback when AI is off or fails.
+
+Every correction (during import review, or by editing a transaction) becomes a rule for next time. When you edit a transaction you can also re-categorize all past transactions from that merchant.
+
+### Spending Insights (`/insights`)
+
+A month picker; KPI tiles; AI insight cards and suggestions; spending by category compared with last month and the 3-month average, with click-through to the transactions; cumulative spending pace against last month; a 6-month income vs spending trend; top merchants; and recurring charges. Transfers such as credit card payments are excluded from totals so spending is not counted twice.
+
+### Money Copilot (`/money-copilot`)
+
+A tool-using chat agent. It answers by calling read-only, user-scoped tools (monthly summary, transaction search, category trends, budgets and goals) and shows which queries and transactions it used.
+
+### AI configuration and privacy
+
+* Set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`, default `gpt-5.4-mini`) on the server. Without a key, import, categorization and insights keep working on rules and keywords, and Copilot shows how to enable it.
+* Categorization sends transaction descriptions and amounts to OpenAI. Monthly insights send only aggregated numbers. Copilot sends your question and the results of the tools it calls.
+* AI endpoints are rate limited per user, and monthly insights are cached for 30 minutes.
+
+### API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/imports/preview` | Upload (`multipart/form-data`, field `file`); parse and categorize without saving |
+| POST | `/api/imports/commit` | Save reviewed rows and learn from category corrections |
+| GET / DELETE | `/api/imports`, `/api/imports/:id` | List imports / undo an import |
+| GET | `/api/categories` | Default and custom categories plus learned rules |
+| PUT / DELETE | `/api/categories/rules/:id` | Edit or forget a learned rule |
+| GET | `/api/analytics/months`, `/api/analytics/monthly?month=YYYY-MM` | Dashboard data |
+| GET | `/api/analytics/transactions?month=&category=` | Category drill-down |
+| GET | `/api/ai/status`, `/api/ai/insights?month=` | AI availability and monthly insights |
+| POST | `/api/ai/chat` | Money Copilot |
+
 ## Environment Variables
 
 ### Backend
@@ -185,6 +238,10 @@ NODE_ENV="development"
 STOCK_API_PROVIDER="alphavantage"
 STOCK_API_KEY="your-alpha-vantage-api-key"
 STOCK_QUOTE_CACHE_MINUTES=5
+
+# Optional: enables AI categorization, insights and Money Copilot
+OPENAI_API_KEY="your-openai-api-key"
+OPENAI_MODEL="gpt-5.4-mini"
 ```
 
 ### Frontend
@@ -241,7 +298,11 @@ JWT_SECRET="your-production-secret"
 STOCK_API_PROVIDER="alphavantage"
 STOCK_API_KEY="your-alpha-vantage-api-key"
 STOCK_QUOTE_CACHE_MINUTES=5
+OPENAI_API_KEY="your-openai-api-key"
+OPENAI_MODEL="gpt-5.4-mini"
 ```
+
+After deploying this version, run `npm run migrate:deploy` in `server/` to apply the statement-import migration.
 
 ### Frontend Production Variable
 
@@ -266,16 +327,15 @@ Planned improvements include:
 * Refresh token support for improved session management
 * Role-based access control for future admin features
 * CI/CD pipeline with automated build and test checks
-* Backend unit and integration test coverage
-* Frontend component and route testing
 * Request logging and production monitoring
 * Error tracking and alerting
-* API rate limiting and stronger request validation
+* Stronger request validation across older endpoints
 * Migration from Render/Vercel deployment to AWS infrastructure
 * AWS deployment using services such as ECS, App Runner, RDS, S3, CloudFront, and Route 53
 * Infrastructure-as-code setup for repeatable cloud deployments
 * Additional market data provider support
-* More advanced financial insight and forecasting features
+* Streaming Copilot responses and spending forecasts
+* OCR for scanned (image-only) PDF statements
 * Improved mobile responsiveness and accessibility
 
 ## AWS Migration Plan
