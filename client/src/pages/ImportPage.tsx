@@ -35,8 +35,8 @@ const ImportPage = () => {
 
   useEffect(() => {
     financeApi.aiStatus().then((s) => setAiEnabled(s.enabled)).catch(() => setAiEnabled(false));
-    loadHistory();
-  }, [loadHistory]);
+    financeApi.listImports().then(setHistory).catch(() => { /* non-critical */ });
+  }, []);
 
   const handleFile = async (file: File) => {
     setBusy(true);
