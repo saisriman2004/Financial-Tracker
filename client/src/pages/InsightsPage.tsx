@@ -25,7 +25,9 @@ const Tile: React.FC<{ label: string; value: string; change?: number | null; goo
       <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-white/30">{label}</p>
       <p className="text-2xl font-black tracking-tight text-white tabular-nums">{value}</p>
       <div className="mt-2 h-4 text-[12px] font-bold">
-        {change !== null && change !== undefined ? (
+        {change === 0 ? (
+          <span className="font-semibold text-white/35">No change vs last month</span>
+        ) : change !== null && change !== undefined ? (
           <span className={`inline-flex items-center gap-1 ${good ? 'text-emerald-300/80' : 'text-amber-300/80'}`}>
             {up ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
             {Math.abs(change).toFixed(0)}% <span className="font-semibold text-white/25">vs last month</span>
