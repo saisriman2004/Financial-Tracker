@@ -15,3 +15,10 @@ export const getAllowedOrigins = () => {
     .map((origin) => origin.trim())
     .filter(Boolean);
 };
+
+export const getOpenAIConfig = () => ({
+  apiKey: process.env.OPENAI_API_KEY?.trim() || '',
+  model: process.env.OPENAI_MODEL?.trim() || 'gpt-5.4-mini',
+});
+
+export const isAIEnabled = () => Boolean(getOpenAIConfig().apiKey);
