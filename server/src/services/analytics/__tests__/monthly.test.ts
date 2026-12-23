@@ -19,18 +19,25 @@ describe('buildMonthlyAnalytics', () => {
     t('2026-12-01', 4000, 'Salary', 'INCOME'),
     t('2026-12-02', 300, 'Groceries'),
     t('2026-12-10', 100, 'Food'),
-    t('2026-12-15', 15.49, 'Subscriptions', 'EXPENSE', { merchant: 'Netflix', isRecurring: true }),
+    t('2026-12-15', 15.49, 'Subscriptions', 'EXPENSE', { merchant: 'Netflix', description: 'NETFLIX.COM' }),
     t('2026-12-20', 1000, 'Transfers'), // credit card payment, excluded from totals
+    t('2026-11-20', 1000, 'Transfers'), // monthly, but transfers are never "recurring charges"
+    t('2026-12-04', 6, 'Food', 'EXPENSE', { description: 'BLUE BOTTLE', isRecurring: true }), // stale flag from an old import
+    t('2026-11-04', 6, 'Food', 'EXPENSE', { description: 'BLUE BOTTLE' }),
+    t('2026-11-08', 6, 'Food', 'EXPENSE', { description: 'BLUE BOTTLE' }),
+    t('2026-11-12', 6, 'Food', 'EXPENSE', { description: 'BLUE BOTTLE' }),
+    t('2026-09-10', 9.99, 'Subscriptions', 'EXPENSE', { description: 'OLD APP' }), // cancelled
+    t('2026-08-10', 9.99, 'Subscriptions', 'EXPENSE', { description: 'OLD APP' }),
     t('2026-11-01', 4000, 'Salary', 'INCOME'),
     t('2026-11-03', 200, 'Groceries'),
-    t('2026-11-15', 15.49, 'Subscriptions', 'EXPENSE', { merchant: 'Netflix', isRecurring: true }),
+    t('2026-11-15', 15.49, 'Subscriptions', 'EXPENSE', { merchant: 'Netflix', description: 'NETFLIX.COM' }),
   ];
   const result = buildMonthlyAnalytics(txns, '2026-12');
 
   it('computes totals excluding transfers', () => {
-    expect(result.totals).toMatchObject({ income: 4000, expenses: 415.49, net: 3584.51 });
-    expect(result.previous.expenses).toBe(215.49);
-    expect(result.changeVsPrevious.expenses).toBeCloseTo(92.81, 1);
+    expect(result.totals).toMatchObject({ income: 4000, expenses: 421.49, net: 3578.51 });
+    expect(result.previous.expenses).toBe(233.49);
+    expect(result.changeVsPrevious.expenses).toBeCloseTo(80.51, 1);
   });
 
   it('compares categories with last month', () => {
@@ -43,8 +50,9 @@ describe('buildMonthlyAnalytics', () => {
   it('builds cumulative daily pacing and recurring summary', () => {
     expect(result.daily).toHaveLength(31);
     expect(result.daily[1].cumulative).toBe(300);
-    expect(result.daily[30].cumulative).toBe(415.49);
-    expect(result.recurring.items).toHaveLength(1);
+    expect(result.daily[30].cumulative).toBe(421.49);
+    // Only Netflix: not the transfer, not the frequent coffee habit, not the cancelled app.
+    expect(result.recurring.items.map((r) => r.merchant)).toEqual(['Netflix']);
     expect(result.recurring.items[0].lastDate.startsWith('2026-12-15')).toBe(true);
     expect(result.trend.map((m) => m.month)).toEqual(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']);
   });
