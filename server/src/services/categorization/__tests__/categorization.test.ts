@@ -35,4 +35,18 @@ describe('detectRecurringMerchants', () => {
     ]);
     expect([...recurring]).toEqual(['netflix']);
   });
+
+  it('ignores frequent habits even when individual amounts repeat', () => {
+    const txns = [];
+    for (const month of ['2026-10', '2026-11']) {
+      // coffee every few days at the same price, groceries weekly
+      for (const day of ['03', '06', '09', '12', '15']) {
+        txns.push({ merchantKey: 'blue bottle', date: `${month}-${day}`, amount: 6, type: 'EXPENSE' });
+        txns.push({ merchantKey: 'whole foods', date: `${month}-${day}`, amount: 85, type: 'EXPENSE' });
+      }
+      txns.push({ merchantKey: 'rent', date: `${month}-01`, amount: 1450, type: 'EXPENSE' });
+      txns.push({ merchantKey: 'gym', date: `${month}-02`, amount: month === '2026-10' ? 40 : 42, type: 'EXPENSE' });
+    }
+    expect([...detectRecurringMerchants(txns)].sort()).toEqual(['gym', 'rent']);
+  });
 });
