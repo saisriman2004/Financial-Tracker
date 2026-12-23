@@ -20,6 +20,8 @@ model User {
   holdings      PortfolioHolding[]
   portfolioTxns PortfolioTransaction[]
   watchlist     WatchlistItem[]
+  importBatches ImportBatch[]
+  categoryRules CategoryRule[]
 }
 
 model PortfolioHolding {
@@ -103,14 +105,50 @@ model SavingsGoal {
 }
 
 model Transaction {
-  id          String          @id @default(uuid())
+  id             String       @id @default(uuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           String
+  amount         Float
+  category       String
+  description    String?
+  merchant       String?
+  date           DateTime
+  source         String       @default("MANUAL") // MANUAL or IMPORT
+  categorySource String?      // USER, RULE, AI or KEYWORD
+  isRecurring    Boolean      @default(false)
+  importBatchId  String?
+  importBatch    ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([userId, date])
+}
+
+// One uploaded bank / card statement
+model ImportBatch {
+  id           String        @id @default(uuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName     String
+  fileType     String        // CSV, XLSX or PDF
+  rowCount     Int           @default(0)
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+
+  @@index([userId, createdAt])
+}
+
+// Personalized categorization: learned from the user's own corrections
+model CategoryRule {
+  id          String   @id @default(uuid())
   userId      String
-  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type        String
-  amount      Float
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  merchantKey String
   category    String
-  description String?
-  date        DateTime
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  hits        Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, merchantKey])
 }
