@@ -4,12 +4,14 @@ import { useAuth } from '../../hooks/useAuth';
 import {
   LayoutDashboard, ArrowLeftRight, PiggyBank, Target,
   Briefcase, Eye, BarChart3, FlaskConical, Settings,
-  LogOut, Menu, X, Bell, Search, Bot,
+  LogOut, Menu, X, Bell, Search, Bot, Upload, Sparkles,
 } from 'lucide-react';
 
 const navLinks = [
   { name: 'Dashboard',     path: '/dashboard',    icon: <LayoutDashboard size={18} /> },
   { name: 'Transactions',  path: '/transactions', icon: <ArrowLeftRight  size={18} /> },
+  { name: 'Import Statements', path: '/import',   icon: <Upload          size={18} /> },
+  { name: 'Spending Insights', path: '/insights', icon: <Sparkles        size={18} /> },
   { name: 'Budgets',       path: '/budgets',      icon: <PiggyBank       size={18} /> },
   { name: 'Savings Goals', path: '/goals',        icon: <Target          size={18} /> },
   { name: 'Portfolio',     path: '/portfolio',    icon: <Briefcase       size={18} /> },
