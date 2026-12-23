@@ -1,5 +1,6 @@
 // Pure monthly analytics used by the interactive dashboard, AI insights and the agent.
 import { merchantKey } from '../statements/normalize';
+import { detectRecurringMerchants } from '../categorization/recurring';
 
 export interface AnalyticsTxn {
   id: string;
@@ -123,16 +124,25 @@ export const buildMonthlyAnalytics = (txns: AnalyticsTxn[], month: string) => {
   }
   const topMerchants = [...merchants.values()].sort((a, b) => b.amount - a.amount).slice(0, 8);
 
+  // Recompute recurring charges from the whole window (self-correcting for old
+  // imports). Only bills still active, last charged this month or last month, are listed.
+  const billKey = (t: AnalyticsTxn) => merchantKey(t.description || t.merchant || '');
+  const windowExpenses = txns.filter((t) => t.type === 'EXPENSE' && countsToward(t) && monthKeyOf(t.date) <= month);
+  const recurringKeys = detectRecurringMerchants(
+    windowExpenses.map((t) => ({ merchantKey: billKey(t), date: t.date, amount: t.amount, type: t.type })),
+  );
   const recurringMap = new Map<string, { merchant: string; amount: number; category: string; lastDate: string }>();
-  for (const t of txns) {
-    if (!t.isRecurring || t.type !== 'EXPENSE') continue;
-    const key = merchantKey(displayMerchant(t));
+  for (const t of windowExpenses) {
+    const key = billKey(t);
+    if (!recurringKeys.has(key)) continue;
     const existing = recurringMap.get(key);
     if (!existing || existing.lastDate < t.date.toISOString()) {
       recurringMap.set(key, { merchant: displayMerchant(t), amount: t.amount, category: t.category, lastDate: t.date.toISOString() });
     }
   }
-  const recurring = [...recurringMap.values()].sort((a, b) => b.amount - a.amount);
+  const recurring = [...recurringMap.values()]
+    .filter((r) => r.lastDate.slice(0, 7) >= previousMonth)
+    .sort((a, b) => b.amount - a.amount);
 
   const largestExpenses = [...monthExpenses]
     .sort((a, b) => b.amount - a.amount)
