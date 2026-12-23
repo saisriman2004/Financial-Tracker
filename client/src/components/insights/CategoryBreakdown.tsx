@@ -58,9 +58,9 @@ const CategoryBreakdown: React.FC<Props> = ({ categories, selected, onSelect }) 
                 <span className="flex items-center gap-2">
                   <span className="w-20 text-right text-[12px] font-extrabold tabular-nums text-white/85">{money(c.amount)}</span>
                   <span className={`flex w-14 items-center justify-end gap-0.5 text-[11px] font-bold tabular-nums ${
-                    change === null ? 'text-white/25' : change > 0 ? 'text-amber-300/80' : 'text-emerald-300/80'
+                    change === null || Math.round(change) === 0 ? 'text-white/25' : change > 0 ? 'text-amber-300/80' : 'text-emerald-300/80'
                   }`}>
-                    {change === null ? 'new' : (
+                    {change === null ? 'new' : Math.round(change) === 0 ? 'same' : (
                       <>
                         {change > 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
                         {Math.abs(change).toFixed(0)}%
