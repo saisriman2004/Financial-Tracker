@@ -41,8 +41,9 @@ const TransactionsPage = () => {
     setIsSubmitting(true);
     try {
       if (editingTransaction) {
-        await api.put(`/transactions/${editingTransaction.id}`, data);
-        toast.success('Transaction updated');
+        const response = await api.put(`/transactions/${editingTransaction.id}`, data);
+        const similar = response.data?.similarUpdated ?? 0;
+        toast.success(similar > 0 ? `Transaction updated · ${similar} similar re-categorized` : 'Transaction updated');
       } else {
         await api.post('/transactions', data);
         toast.success('Transaction added');
