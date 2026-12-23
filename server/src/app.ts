@@ -12,6 +12,7 @@ import stockRoutes from './routes/stockRoutes';
 import insightRoutes from './routes/insightRoutes';
 import importRoutes from './routes/importRoutes';
 import categoryRoutes from './routes/categoryRoutes';
+import analyticsRoutes from './routes/analyticsRoutes';
 import { errorHandler } from './middleware/errorMiddleware';
 import { getAllowedOrigins, isProduction } from './utils/env';
 
@@ -44,6 +45,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/stocks', stockRoutes);
 app.use('/api/insights', insightRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 app.get('/', (req, res) => {
   res.send('FinTrack Pro API is running...');
