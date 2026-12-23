@@ -40,10 +40,12 @@ describe('parseTable', () => {
       ['2026-12-02', 'SHELL OIL', '38.00'],
       ['2026-12-03', 'UBER TRIP', '12.50'],
       ['2026-12-05', 'PAYMENT THANK YOU', '-500.00'],
+      ['2026-12-06', 'ACME PAYROLL DIRECT DEP', '3000.00'],
     ]);
     expect(warnings.some((w) => w.includes('credit-card'))).toBe(true);
     expect(rows.filter((r) => r.type === 'EXPENSE')).toHaveLength(3);
     expect(rows.find((r) => r.description.startsWith('PAYMENT'))?.type).toBe('INCOME');
+    expect(rows.find((r) => r.description.includes('PAYROLL'))?.type).toBe('INCOME');
   });
 
   it('uses a type column when present', () => {

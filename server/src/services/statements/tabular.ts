@@ -21,6 +21,9 @@ const HEADER_PATTERNS = {
   direction: /^(type|dr\/cr|cr\/dr|debit\/credit|transaction type)$/i,
 };
 
+// Descriptions that are unmistakably money coming in, whatever the sign convention.
+const INCOME_HINT = /\b(payroll|salary|direct dep(osit)?|wages|paycheck)\b/i;
+
 const text = (cell: Cell) => (cell instanceof Date ? cell.toISOString() : String(cell ?? '')).trim();
 
 const findColumn = (headers: string[], pattern: RegExp, taken: Set<number>) =>
@@ -108,7 +111,8 @@ export const parseTable = (grid: Cell[][]) => {
   }
 
   const rows: ParsedRow[] = drafts.map((draft) => {
-    const isExpense = draft.explicit || !positiveIsExpense ? draft.signed < 0 : draft.signed > 0;
+    let isExpense = draft.explicit || !positiveIsExpense ? draft.signed < 0 : draft.signed > 0;
+    if (!draft.explicit && positiveIsExpense && INCOME_HINT.test(draft.description)) isExpense = false;
     return {
       date: draft.date,
       description: draft.description,
