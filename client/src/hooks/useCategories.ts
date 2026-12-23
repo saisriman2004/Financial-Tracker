@@ -21,7 +21,11 @@ export const useCategories = () => {
     }
   }, []);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    let active = true;
+    financeApi.categories().then((result) => { if (active) setData(result); }).catch(() => { /* keep defaults */ });
+    return () => { active = false; };
+  }, []);
 
   const all = useMemo(
     () => Array.from(new Set([...data.expense, ...data.income, ...data.custom])),
