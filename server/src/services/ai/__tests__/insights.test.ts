@@ -21,6 +21,7 @@ describe('ruleBasedInsights', () => {
     const result = ruleBasedInsights(data, [{ category: 'Food', limit: 500, spent: 600 }]);
     const titles = result.insights.map((i) => i.title);
     expect(result.generatedBy).toBe('RULES');
+    expect(result.headline).toBe('You spent $600.00 and earned $3,000.00 in December 2026.');
     expect(titles).toContain('Spending up 200% vs last month');
     expect(titles).toContain('Food is above your usual');
     expect(titles).toContain('Food budget exceeded');

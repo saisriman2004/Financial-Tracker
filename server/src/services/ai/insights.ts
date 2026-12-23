@@ -22,6 +22,11 @@ export interface BudgetStatus {
   spent: number;
 }
 
+const monthName = (month: string) => {
+  const [y, m] = month.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+};
+
 const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const SCHEMA = {
@@ -116,8 +121,8 @@ export const ruleBasedInsights = (data: MonthlyAnalytics, budgets: BudgetStatus[
 
   return {
     headline: totals.transactionCount
-      ? `You spent ${money(totals.expenses)} and earned ${money(totals.income)} in ${data.month}.`
-      : `No transactions recorded for ${data.month} yet.`,
+      ? `You spent ${money(totals.expenses)} and earned ${money(totals.income)} in ${monthName(data.month)}.`
+      : `No transactions recorded for ${monthName(data.month)} yet.`,
     insights: insights.slice(0, 6),
     suggestions: data.recurring.items.length ? ['Review your recurring charges for anything you no longer use.'] : [],
     generatedBy: 'RULES',
