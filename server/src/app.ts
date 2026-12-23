@@ -10,6 +10,10 @@ import watchlistRoutes from './routes/watchlistRoutes';
 import reportRoutes from './routes/reportRoutes';
 import stockRoutes from './routes/stockRoutes';
 import insightRoutes from './routes/insightRoutes';
+import importRoutes from './routes/importRoutes';
+import categoryRoutes from './routes/categoryRoutes';
+import analyticsRoutes from './routes/analyticsRoutes';
+import aiRoutes from './routes/aiRoutes';
 import { errorHandler } from './middleware/errorMiddleware';
 import { getAllowedOrigins, isProduction } from './utils/env';
 
@@ -28,6 +32,8 @@ app.use(cors({
   },
   credentials: true,
 }));
+// Mounted before the global JSON parser: it accepts file uploads and larger review payloads.
+app.use('/api/imports', importRoutes);
 app.use(express.json({ limit: '1mb' }));
 
 app.use('/api/auth', authRoutes);
@@ -39,6 +45,9 @@ app.use('/api/watchlist', watchlistRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/stocks', stockRoutes);
 app.use('/api/insights', insightRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/ai', aiRoutes);
 
 app.get('/', (req, res) => {
   res.send('FinTrack Pro API is running...');
