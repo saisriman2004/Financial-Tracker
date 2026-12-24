@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { getOptionalStockQuote } from '../services/stockMarketService';
+import { sendServerError } from '../utils/httpError';
 
 const safeStockQuote = async (symbol: string) => {
   try {
@@ -41,7 +42,7 @@ export const getPortfolio = async (req: AuthRequest, res: Response) => {
 
     res.status(200).json(updatedHoldings);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -92,7 +93,7 @@ export const addHolding = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json(holding);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -120,6 +121,6 @@ export const deleteHolding = async (req: AuthRequest, res: Response) => {
     await prisma.portfolioHolding.delete({ where: { id } });
     res.status(200).json({ id });
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
