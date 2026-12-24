@@ -164,7 +164,7 @@ export const shouldEnsureDemoAccount = () => process.env.DEMO_ACCOUNT !== 'false
 export const ensureDemoAccount = async (prisma: PrismaClient) => {
   try {
     const existing = await prisma.user.findUnique({ where: { email: DEMO_EMAIL } });
-    const passwordOk = existing ? await bcrypt.compare(DEMO_PASSWORD, existing.passwordHash) : false;
+    const passwordOk = existing?.passwordHash ? await bcrypt.compare(DEMO_PASSWORD, existing.passwordHash) : false;
     const userId = existing && passwordOk ? existing.id : await upsertDemoUser(prisma);
 
     const recentCutoff = new Date(Date.now() - 45 * 24 * 60 * 60 * 1000);
