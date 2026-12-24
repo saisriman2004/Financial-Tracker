@@ -6,6 +6,7 @@ import { detectFileType, parseStatement } from '../services/statements';
 import { findDuplicates } from '../services/statements/duplicates';
 import { categorizeForUser, learnCategory } from '../services/categorization';
 import { isAIEnabled } from '../utils/env';
+import { sendServerError } from '../utils/httpError';
 
 const MAX_ROWS = 5000;
 
@@ -60,7 +61,7 @@ export const previewImport = async (req: AuthRequest, res: Response) => {
       })),
     });
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Import preview failed' });
+    sendServerError(res, error, 'Import preview failed');
   }
 };
 
@@ -138,7 +139,7 @@ export const commitImport = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json({ batchId: batch.id, imported: rows.length, rulesLearned: learned });
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Import failed' });
+    sendServerError(res, error, 'Import failed');
   }
 };
 
@@ -155,7 +156,7 @@ export const listImports = async (req: AuthRequest, res: Response) => {
       batches.map(({ _count, ...batch }) => ({ ...batch, remainingTransactions: _count.transactions })),
     );
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to load imports' });
+    sendServerError(res, error, 'Failed to load imports');
   }
 };
 
@@ -172,6 +173,6 @@ export const deleteImport = async (req: AuthRequest, res: Response) => {
     ]);
     res.status(200).json({ id, deletedTransactions: deleted.count });
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to undo import' });
+    sendServerError(res, error, 'Failed to undo import');
   }
 };

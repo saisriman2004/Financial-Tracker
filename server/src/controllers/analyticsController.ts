@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { buildMonthlyAnalytics, monthKeyOf, monthRange, shiftMonth } from '../services/analytics/monthly';
+import { sendServerError } from '../utils/httpError';
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -32,7 +33,7 @@ export const getAvailableMonths = async (req: AuthRequest, res: Response) => {
     });
     res.status(200).json(Array.from(new Set(dates.map((d) => monthKeyOf(d.date)))));
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to load months' });
+    sendServerError(res, error, 'Failed to load months');
   }
 };
 
@@ -43,7 +44,7 @@ export const getMonthlyAnalytics = async (req: AuthRequest, res: Response) => {
     const txns = await loadAnalyticsWindow(req.user!.id, month);
     res.status(200).json(buildMonthlyAnalytics(txns, month));
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to build analytics' });
+    sendServerError(res, error, 'Failed to build analytics');
   }
 };
 
@@ -60,6 +61,6 @@ export const getDrilldown = async (req: AuthRequest, res: Response) => {
     });
     res.status(200).json(txns);
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to load transactions' });
+    sendServerError(res, error, 'Failed to load transactions');
   }
 };

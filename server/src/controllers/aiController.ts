@@ -7,6 +7,7 @@ import { buildMonthlyAnalytics, monthRange } from '../services/analytics/monthly
 import { loadAnalyticsWindow, resolveMonth } from './analyticsController';
 import { aiInsights, BudgetStatus, getCachedInsights, ruleBasedInsights, setCachedInsights } from '../services/ai/insights';
 import { runMoneyAgent } from '../services/ai/agent';
+import { sendServerError } from '../utils/httpError';
 
 /** GET /api/ai/status — lets the UI know whether AI features are on. */
 export const getAIStatus = (_req: AuthRequest, res: Response) => {
@@ -57,7 +58,7 @@ export const getMonthlyInsights = async (req: AuthRequest, res: Response) => {
       return res.status(200).json(ruleBasedInsights(analytics, budgetStatus));
     }
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to generate insights' });
+    sendServerError(res, error, 'Failed to generate insights');
   }
 };
 
