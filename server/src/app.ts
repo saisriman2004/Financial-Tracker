@@ -15,7 +15,8 @@ import categoryRoutes from './routes/categoryRoutes';
 import analyticsRoutes from './routes/analyticsRoutes';
 import aiRoutes from './routes/aiRoutes';
 import { errorHandler } from './middleware/errorMiddleware';
-import { getAllowedOrigins, isProduction } from './utils/env';
+import { getAllowedOrigins, isAIEnabled, isProduction } from './utils/env';
+import { prisma } from './prisma/client';
 
 
 
@@ -53,10 +54,18 @@ app.get('/', (req, res) => {
   res.send('FinTrack Pro API is running...');
 });
 
-app.get('/health', (req, res) => {
+app.get('/health', async (req, res) => {
+  let database: 'ok' | 'unreachable' = 'ok';
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+  } catch {
+    database = 'unreachable';
+  }
   res.status(200).json({
-    status: 'ok',
+    status: database === 'ok' ? 'ok' : 'degraded',
     service: 'fintrack-api',
+    database,
+    ai: isAIEnabled() ? 'enabled' : 'disabled',
     timestamp: new Date().toISOString(),
   });
 });
