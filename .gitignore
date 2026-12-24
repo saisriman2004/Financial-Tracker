@@ -9,3 +9,8 @@ dist/
 
 # OS / editor noise
 .DS_Store
+
+# Local database files (never commit user data)
+*.db
+*.db-journal
+*.sqlite
