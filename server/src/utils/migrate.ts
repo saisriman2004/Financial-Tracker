@@ -7,6 +7,28 @@ const BASELINE_MIGRATION = '20260611193000_init';
 
 type PrismaResult = { ok: boolean; output: string };
 
+/**
+ * Migrations need a direct (non-pooled) connection. Use DIRECT_URL when set;
+ * otherwise turn a Neon pooled host (`ep-x-pooler.region.neon.tech`) into its
+ * direct host. Any other URL is used unchanged.
+ */
+export const migrationDatabaseUrl = (env: NodeJS.ProcessEnv = process.env) => {
+  if (env.DIRECT_URL) return env.DIRECT_URL;
+  const url = env.DATABASE_URL;
+  if (!url) return url;
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.endsWith('.neon.tech') && parsed.hostname.includes('-pooler.')) {
+      parsed.hostname = parsed.hostname.replace('-pooler.', '.');
+      parsed.searchParams.delete('pgbouncer');
+      return parsed.toString();
+    }
+  } catch {
+    // Not a parseable URL; let Prisma report it.
+  }
+  return url;
+};
+
 const runPrisma = (args: string[]): Promise<PrismaResult> =>
   new Promise((resolve) => {
     const cli = require.resolve('prisma/build/index.js');
@@ -14,7 +36,7 @@ const runPrisma = (args: string[]): Promise<PrismaResult> =>
     execFile(
       process.execPath,
       [cli, ...args, '--schema', schema],
-      { env: process.env, timeout: 120_000, maxBuffer: 10 * 1024 * 1024 },
+      { env: { ...process.env, DATABASE_URL: migrationDatabaseUrl() }, timeout: 120_000, maxBuffer: 10 * 1024 * 1024 },
       (error, stdout, stderr) => resolve({ ok: !error, output: `${stdout}\n${stderr}` }),
     );
   });
