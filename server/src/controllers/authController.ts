@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import { prisma } from '../prisma/client';
 import { generateToken } from '../utils/generateToken';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { sendServerError } from '../utils/httpError';
 
 export const registerUser = async (req: Request, res: Response) => {
   try {
@@ -46,7 +47,12 @@ export const registerUser = async (req: Request, res: Response) => {
       throw new Error('Invalid user data');
     }
   } catch (error: any) {
-    res.status(res.statusCode || 500).json({ message: error.message });
+    // Expected failures set a 4xx status before throwing; anything else is unexpected.
+    if (res.statusCode >= 400 && res.statusCode < 500) {
+      res.json({ message: error.message });
+    } else {
+      sendServerError(res, error);
+    }
   }
 };
 
@@ -71,7 +77,12 @@ export const loginUser = async (req: Request, res: Response) => {
       throw new Error('Invalid credentials');
     }
   } catch (error: any) {
-    res.status(res.statusCode || 500).json({ message: error.message });
+    // Expected failures set a 4xx status before throwing; anything else is unexpected.
+    if (res.statusCode >= 400 && res.statusCode < 500) {
+      res.json({ message: error.message });
+    } else {
+      sendServerError(res, error);
+    }
   }
 };
 
