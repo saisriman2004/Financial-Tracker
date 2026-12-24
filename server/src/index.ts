@@ -2,11 +2,14 @@ import 'dotenv/config';
 import app from './app';
 import { getStockProviderStatus } from './services/stockMarketService';
 import { runMigrations, shouldAutoMigrate } from './utils/migrate';
+import { prisma } from './prisma/client';
+import { ensureDemoAccount, shouldEnsureDemoAccount } from './services/demo/demoAccount';
 
 const PORT = process.env.PORT || 5001;
 
 const start = async () => {
-  if (shouldAutoMigrate()) await runMigrations();
+  const schemaReady = shouldAutoMigrate() ? await runMigrations() : true;
+  if (schemaReady && shouldEnsureDemoAccount()) await ensureDemoAccount(prisma);
 
   const server = app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
