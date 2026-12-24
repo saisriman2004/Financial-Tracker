@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { sendServerError } from '../utils/httpError';
 
 export const getBudgets = async (req: AuthRequest, res: Response) => {
   try {
@@ -9,7 +10,7 @@ export const getBudgets = async (req: AuthRequest, res: Response) => {
     });
     res.status(200).json(budgets);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -40,7 +41,7 @@ export const createBudget = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json(budget);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -72,7 +73,7 @@ export const updateBudget = async (req: AuthRequest, res: Response) => {
 
     res.status(200).json(updatedBudget);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -88,7 +89,7 @@ export const deleteBudget = async (req: AuthRequest, res: Response) => {
     await prisma.budget.delete({ where: { id } });
     res.status(200).json({ id });
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -128,6 +129,6 @@ export const getBudgetProgress = async (req: AuthRequest, res: Response) => {
 
     res.status(200).json(progress);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };

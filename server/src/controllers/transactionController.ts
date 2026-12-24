@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { learnCategory } from '../services/categorization';
+import { sendServerError } from '../utils/httpError';
 
 export const getTransactions = async (req: AuthRequest, res: Response) => {
   try {
@@ -11,7 +12,7 @@ export const getTransactions = async (req: AuthRequest, res: Response) => {
     });
     res.status(200).json(transactions);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -45,7 +46,7 @@ export const createTransaction = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json(transaction);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -100,7 +101,7 @@ export const updateTransaction = async (req: AuthRequest, res: Response) => {
 
     res.status(200).json({ ...updatedTransaction, similarUpdated });
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -126,7 +127,7 @@ export const deleteTransaction = async (req: AuthRequest, res: Response) => {
 
     res.status(200).json({ id });
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -150,6 +151,6 @@ export const getTransactionSummary = async (req: AuthRequest, res: Response) => 
       balance: income - expenses,
     });
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
