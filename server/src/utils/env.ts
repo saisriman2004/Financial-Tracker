@@ -22,3 +22,6 @@ export const getOpenAIConfig = () => ({
 });
 
 export const isAIEnabled = () => Boolean(getOpenAIConfig().apiKey);
+
+export const getClerkSecretKey = () => process.env.CLERK_SECRET_KEY?.trim() || '';
+export const isClerkEnabled = () => Boolean(getClerkSecretKey());
