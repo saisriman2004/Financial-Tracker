@@ -300,9 +300,16 @@ STOCK_API_KEY="your-alpha-vantage-api-key"
 STOCK_QUOTE_CACHE_MINUTES=5
 OPENAI_API_KEY="your-openai-api-key"
 OPENAI_MODEL="gpt-5.4-mini"
+# Optional
+AUTO_MIGRATE="false"   # opt out of migrations at startup
+DEMO_ACCOUNT="false"   # opt out of the demo login
 ```
 
-After deploying this version, run `npm run migrate:deploy` in `server/` to apply the statement-import migration.
+Pending database migrations are applied automatically when the API starts in production, so a deploy never runs new code against an old schema. Databases created earlier with `prisma db push` are detected and baselined first; existing data is kept. Set `AUTO_MIGRATE=false` to manage migrations yourself (`npm run migrate:deploy` in `server/`).
+
+On startup the API also makes sure the demo login (`demo@fintrack.com` / `password123`) exists with a few months of sample data. Set `DEMO_ACCOUNT=false` to disable it.
+
+`GET /health` reports whether the database is reachable and whether AI features are enabled.
 
 ### Frontend Production Variable
 
