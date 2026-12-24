@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { sendServerError } from '../utils/httpError';
 
 const discretionaryCategories = new Set([
   'Entertainment',
@@ -45,7 +46,7 @@ export const getExpenseByCategory = async (req: AuthRequest, res: Response) => {
 
     res.status(200).json(formattedData);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -68,7 +69,7 @@ export const getMonthlyTrends = async (req: AuthRequest, res: Response) => {
 
     res.status(200).json(Object.values(monthlyData));
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -318,6 +319,6 @@ export const getFinancialIntelligence = async (req: AuthRequest, res: Response) 
       signals,
     });
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };

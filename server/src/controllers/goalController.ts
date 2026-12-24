@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { sendServerError } from '../utils/httpError';
 
 export const getGoals = async (req: AuthRequest, res: Response) => {
   try {
@@ -9,7 +10,7 @@ export const getGoals = async (req: AuthRequest, res: Response) => {
     });
     res.status(200).json(goals);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -43,7 +44,7 @@ export const createGoal = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json(goal);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -80,7 +81,7 @@ export const updateGoal = async (req: AuthRequest, res: Response) => {
 
     res.status(200).json(updatedGoal);
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
 
@@ -96,6 +97,6 @@ export const deleteGoal = async (req: AuthRequest, res: Response) => {
     await prisma.savingsGoal.delete({ where: { id } });
     res.status(200).json({ id });
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };

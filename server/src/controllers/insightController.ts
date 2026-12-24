@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
+import { sendServerError } from '../utils/httpError';
 
 type Insight = {
   id: string;
@@ -144,6 +145,6 @@ export const getInsights = async (req: AuthRequest, res: Response) => {
 
     res.status(200).json(insights.slice(0, 8));
   } catch (error: any) {
-    res.status(500).json({ message: error.message });
+    sendServerError(res, error);
   }
 };
