@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { DEFAULT_CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../constants/categories';
+import { sendServerError } from '../utils/httpError';
 
 /** GET /api/categories — default + the user's custom categories and learned rules. */
 export const getCategories = async (req: AuthRequest, res: Response) => {
@@ -23,7 +24,7 @@ export const getCategories = async (req: AuthRequest, res: Response) => {
       rules,
     });
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to load categories' });
+    sendServerError(res, error, 'Failed to load categories');
   }
 };
 
@@ -37,7 +38,7 @@ export const updateRule = async (req: AuthRequest, res: Response) => {
     const updated = await prisma.categoryRule.update({ where: { id: rule.id }, data: { category } });
     res.status(200).json(updated);
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to update rule' });
+    sendServerError(res, error, 'Failed to update rule');
   }
 };
 
@@ -48,6 +49,6 @@ export const deleteRule = async (req: AuthRequest, res: Response) => {
     if (result.count === 0) return res.status(404).json({ message: 'Rule not found' });
     res.status(200).json({ id: req.params.id });
   } catch (error) {
-    res.status(500).json({ message: error instanceof Error ? error.message : 'Failed to delete rule' });
+    sendServerError(res, error, 'Failed to delete rule');
   }
 };
