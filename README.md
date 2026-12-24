@@ -315,14 +315,25 @@ On startup the API also makes sure the demo login (`demo@fintrack.com` / `passwo
 
 ```env
 VITE_API_URL="https://your-backend-domain.com/api"
+VITE_CLERK_PUBLISHABLE_KEY="pk_live_..."   # optional, enables Clerk sign-in
 ```
+
+## Authentication (Clerk)
+
+Sign-in and sign-up use [Clerk](https://clerk.com) when it is configured. Clerk provides password rules and breached-password checks, brute-force protection, email verification, password reset, social logins and short-lived sessions.
+
+* Set `CLERK_SECRET_KEY` on the server **and** `VITE_CLERK_PUBLISHABLE_KEY` on the client. Without both, the app falls back to its built-in email/password login (8+ character passwords, rate-limited).
+* Each Clerk account is linked to one row in the `User` table (`clerkId`), so all data and relations stay in your own database. On first sign-in, an existing account with the same **verified** email is linked automatically and keeps its data.
+* The demo account (`demo@fintrack.com`) keeps using the built-in login. When Clerk is on, it is the only account that can use password login on the API.
+* The server verifies Clerk session tokens on every request (`authorizedParties` is taken from `CLIENT_URL`).
 
 ## Security Notes
 
 * Environment files are ignored and should not be committed.
 * API keys and database URLs should only be stored as deployment environment variables.
-* Passwords are hashed before storage.
-* Protected backend routes require JWT authentication.
+* Sign-in is handled by Clerk when configured; built-in passwords are hashed with bcrypt.
+* Protected backend routes require a valid Clerk session or app JWT.
+* Login and sign-up endpoints are rate-limited.
 * Production secrets should be rotated if exposed during development.
 
 ## Roadmap
