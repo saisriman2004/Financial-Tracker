@@ -52,8 +52,8 @@ function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/login/*" element={<LoginPage />} />
+          <Route path="/signup/*" element={<SignupPage />} />
           
           {/* Protected Routes inside Layout */}
           <Route

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { isClerkConfigured } from '../lib/clerk';
+import ClerkAuthScreen from '../components/auth/ClerkAuthScreen';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,11 +12,11 @@ import axios from 'axios';
 
 const loginSchema = z.object({
   email:    z.string().email({ message: 'Invalid email address' }),
-  password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
+  password: z.string().min(8, { message: 'Password must be at least 8 characters' }),
 });
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-const LoginPage = () => {
+const PasswordLoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [isLoading, setIsLoading]     = useState(false);
@@ -180,5 +182,9 @@ const LoginPage = () => {
     </div>
   );
 };
+
+// With Clerk configured, Clerk handles sign-in (password rules, resets, email
+// verification). Without it, the built-in form below is used.
+const LoginPage = () => (isClerkConfigured ? <ClerkAuthScreen mode="sign-in" /> : <PasswordLoginPage />);
 
 export default LoginPage;
