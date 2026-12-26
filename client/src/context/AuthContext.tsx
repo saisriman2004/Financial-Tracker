@@ -57,7 +57,16 @@ const usePasswordSession = () => {
     localStorage.removeItem(STORAGE_KEY);
   };
 
-  return { user, setUser, restore, login, register, clear };
+  const update = (changes: Partial<Pick<User, 'name'>>) => {
+    setUser((current) => {
+      if (!current) return current;
+      const next = { ...current, ...changes };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  return { user, setUser, restore, login, register, clear, update };
 };
 
 const PasswordAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -76,6 +85,7 @@ const PasswordAuthProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         login: session.login,
         register: session.register,
         logout: session.clear,
+        updateUser: session.update,
         loading,
         clerkEnabled: false,
         authError: null,
@@ -159,6 +169,10 @@ const ClerkAuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }
         login: session.login,
         register,
         logout,
+        updateUser: (changes) => {
+          if (clerkUser) setClerkUser({ ...clerkUser, ...changes });
+          else session.update(changes);
+        },
         loading: clerkState === null || resolvedFor !== clerkState,
         clerkEnabled: true,
         authError,

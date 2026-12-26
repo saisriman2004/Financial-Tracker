@@ -26,6 +26,8 @@ export interface AuthContextType {
   login: (data: LoginPayload) => Promise<void>;
   register: (data: RegisterPayload) => Promise<void>;
   logout: () => void;
+  /** Update the signed-in user's details in memory (e.g. after renaming). */
+  updateUser?: (changes: Partial<Pick<User, 'name'>>) => void;
   loading: boolean;
 }
 
