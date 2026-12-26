@@ -37,7 +37,6 @@ const TransactionsPage = () => {
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
   const [searchText, setSearchText] = useState(params.get('search') ?? '');
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [editing, setEditing] = useState<Transaction | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -88,6 +87,21 @@ const TransactionsPage = () => {
       active = false;
     };
   }, [query, page, reloadKey, setFilter]);
+
+  // "Add a transaction" from search opens the form directly.
+  const wantsNew = params.get('new') === '1';
+  useEffect(() => {
+    if (!wantsNew) return;
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('new');
+        return next;
+      },
+      { replace: true },
+    );
+  }, [wantsNew, setParams]);
+  const [isModalOpen, setIsModalOpen] = useState(wantsNew);
 
   const reload = () => setReloadKey((k) => k + 1);
 
