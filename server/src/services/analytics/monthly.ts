@@ -1,6 +1,7 @@
 // Pure monthly analytics used by the interactive dashboard, AI insights and the agent.
 import { merchantKey } from '../statements/normalize';
 import { detectRecurringMerchants } from '../categorization/recurring';
+import { EXCLUDED_FROM_TOTALS } from '../../constants/categories';
 
 export interface AnalyticsTxn {
   id: string;
@@ -13,8 +14,7 @@ export interface AnalyticsTxn {
   isRecurring: boolean;
 }
 
-/** Moving money between your own accounts is neither income nor spending. */
-export const EXCLUDED_FROM_TOTALS = new Set(['Transfers']);
+export { EXCLUDED_FROM_TOTALS };
 
 export const monthKeyOf = (date: Date) => date.toISOString().slice(0, 7);
 

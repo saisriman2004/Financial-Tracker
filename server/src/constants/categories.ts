@@ -32,3 +32,11 @@ export const INCOME_CATEGORIES: Record<string, string> = {
 export const DEFAULT_CATEGORIES = Array.from(
   new Set([...Object.keys(EXPENSE_CATEGORIES), ...Object.keys(INCOME_CATEGORIES)]),
 );
+
+/** Moving money between your own accounts is neither income nor spending. */
+export const EXCLUDED_FROM_TOTALS = new Set(['Transfers']);
+
+export const countsTowardTotals = (t: { category: string }) => !EXCLUDED_FROM_TOTALS.has(t.category);
+
+/** Prisma filter for transactions that count toward income and spending totals. */
+export const countedTransactionsWhere = { category: { notIn: [...EXCLUDED_FROM_TOTALS] } };
