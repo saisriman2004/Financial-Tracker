@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { sendServerError } from '../utils/httpError';
+import { daysInMonthUTC, monthKeyUTC, monthStartUTC, monthYearUTC, monthsBetweenUTC } from '../utils/dates';
 
 const discretionaryCategories = new Set([
   'Entertainment',
@@ -11,10 +12,9 @@ const discretionaryCategories = new Set([
   'Food',
 ]);
 
-const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
+const startOfMonth = (date: Date) => monthStartUTC(date);
 
-const monthKey = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+const monthKey = monthKeyUTC;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
@@ -94,7 +94,7 @@ export const getFinancialIntelligence = async (req: AuthRequest, res: Response) 
     const now = new Date();
     const currentMonthStart = startOfMonth(now);
     const ninetyDaysAgo = new Date(now);
-    ninetyDaysAgo.setDate(now.getDate() - 90);
+    ninetyDaysAgo.setUTCDate(now.getUTCDate() - 90);
 
     const monthly = transactions.reduce<Record<string, { income: number; expenses: number; net: number }>>((acc, txn) => {
       const key = monthKey(txn.date);
@@ -219,7 +219,7 @@ export const getFinancialIntelligence = async (req: AuthRequest, res: Response) 
       .slice(0, 6);
 
     const currentBudgets = budgets.filter(
-      (budget) => budget.month === now.getMonth() + 1 && budget.year === now.getFullYear(),
+      (budget) => budget.month === monthYearUTC(now).month && budget.year === monthYearUTC(now).year,
     );
     const currentMonthExpenses = transactions.filter(
       (txn) => txn.type === 'EXPENSE' && txn.date >= currentMonthStart,
@@ -228,8 +228,8 @@ export const getFinancialIntelligence = async (req: AuthRequest, res: Response) 
       const spent = currentMonthExpenses
         .filter((txn) => txn.category === budget.category)
         .reduce((sum, txn) => sum + txn.amount, 0);
-      const daysElapsed = Math.max(now.getDate(), 1);
-      const projected = (spent / daysElapsed) * new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const daysElapsed = Math.max(now.getUTCDate(), 1);
+      const projected = (spent / daysElapsed) * daysInMonthUTC(now);
       return {
         id: budget.id,
         category: budget.category,
@@ -267,10 +267,7 @@ export const getFinancialIntelligence = async (req: AuthRequest, res: Response) 
         const remaining = Math.max(goal.targetAmount - goal.currentAmount, 0);
         const deadline = goal.deadline ? new Date(goal.deadline) : null;
         const monthsLeft = deadline
-          ? Math.max(
-              1,
-              (deadline.getFullYear() - now.getFullYear()) * 12 + deadline.getMonth() - now.getMonth(),
-            )
+          ? Math.max(1, monthsBetweenUTC(now, deadline))
           : null;
         const monthlyRequired = monthsLeft ? remaining / monthsLeft : Math.max(remaining / 12, 0);
         return {
