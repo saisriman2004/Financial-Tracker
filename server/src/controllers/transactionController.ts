@@ -3,6 +3,7 @@ import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { learnCategory } from '../services/categorization';
 import { sendServerError } from '../utils/httpError';
+import { countedTransactionsWhere } from '../constants/categories';
 
 export const getTransactions = async (req: AuthRequest, res: Response) => {
   try {
@@ -133,8 +134,9 @@ export const deleteTransaction = async (req: AuthRequest, res: Response) => {
 
 export const getTransactionSummary = async (req: AuthRequest, res: Response) => {
   try {
+    // Transfers between your own accounts are not income or spending.
     const transactions = await prisma.transaction.findMany({
-      where: { userId: req.user!.id },
+      where: { userId: req.user!.id, ...countedTransactionsWhere },
     });
 
     const income = transactions
