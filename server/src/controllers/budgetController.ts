@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { sendServerError } from '../utils/httpError';
+import { monthStartUTC, monthYearUTC } from '../utils/dates';
 
 export const getBudgets = async (req: AuthRequest, res: Response) => {
   try {
@@ -95,23 +96,22 @@ export const deleteBudget = async (req: AuthRequest, res: Response) => {
 
 export const getBudgetProgress = async (req: AuthRequest, res: Response) => {
   try {
-    const date = new Date();
-    const currentMonth = date.getMonth() + 1;
-    const currentYear = date.getFullYear();
+    const now = new Date();
+    const { month: currentMonth, year: currentYear } = monthYearUTC(now);
 
     const budgets = await prisma.budget.findMany({
       where: { userId: req.user!.id, month: currentMonth, year: currentYear },
     });
 
     // Get expenses for the current month
-    const startOfMonth = new Date(currentYear, currentMonth - 1, 1);
-    const endOfMonth = new Date(currentYear, currentMonth, 0);
+    const startOfMonth = monthStartUTC(now);
+    const nextMonthStart = monthStartUTC(now, 1);
 
     const expenses = await prisma.transaction.findMany({
       where: {
         userId: req.user!.id,
         type: 'EXPENSE',
-        date: { gte: startOfMonth, lte: endOfMonth },
+        date: { gte: startOfMonth, lt: nextMonthStart },
       },
     });
 
