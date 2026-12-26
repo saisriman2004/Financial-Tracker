@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
 import { useCategories } from '../../hooks/useCategories';
+import { toDateInput, todayISO } from '../../utils/formatDate';
 
 const schema = z.object({
   type:        z.enum(['INCOME', 'EXPENSE']),
@@ -31,12 +32,12 @@ const TransactionForm: React.FC<Props> = ({ isOpen, onClose, onSubmit, initialDa
   const { register, handleSubmit, reset, control, formState: { errors } } =
     useForm<TransactionFormValues>({
       resolver: zodResolver(schema),
-      defaultValues: { type: 'EXPENSE', amount: undefined, category: '', description: '', date: new Date().toISOString().split('T')[0] },
+      defaultValues: { type: 'EXPENSE', amount: undefined, category: '', description: '', date: todayISO() },
     });
 
   useEffect(() => {
-    if (initialData) reset({ ...initialData, applyToSimilar: false, date: new Date(initialData.date).toISOString().split('T')[0] });
-    else reset({ type: 'EXPENSE', amount: undefined, category: '', description: '', date: new Date().toISOString().split('T')[0] });
+    if (initialData) reset({ ...initialData, applyToSimilar: false, date: toDateInput(initialData.date) });
+    else reset({ type: 'EXPENSE', amount: undefined, category: '', description: '', date: todayISO() });
   }, [initialData, reset, isOpen]);
 
   const selectedCategory = useWatch({ control, name: 'category' });

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { formatCurrency } from '../utils/formatCurrency';
-import { formatDate } from '../utils/formatDate';
+import { formatDate, toDateInput } from '../utils/formatDate';
 import ProgressBar from '../components/common/ProgressBar';
 import { Plus, Edit2, Trash2, Target, Trophy, CalendarDays, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -27,7 +27,7 @@ const SavingsGoalsPage = () => {
   useEffect(() => { fetchGoals(); }, []);
 
   const openModal = (g?: any) => {
-    if (g) { setEditing(g); setTitle(g.title); setTarget(g.targetAmount.toString()); setCurrent(g.currentAmount.toString()); setDeadline(g.deadline ? new Date(g.deadline).toISOString().split('T')[0] : ''); }
+    if (g) { setEditing(g); setTitle(g.title); setTarget(g.targetAmount.toString()); setCurrent(g.currentAmount.toString()); setDeadline(g.deadline ? toDateInput(g.deadline) : ''); }
     else   { setEditing(null); setTitle(''); setTarget(''); setCurrent('0'); setDeadline(''); }
     setIsOpen(true);
   };
