@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
 import { formatCurrency } from '../utils/formatCurrency';
-import { formatDate } from '../utils/formatDate';
+import { formatDate, monthKeyOf } from '../utils/formatDate';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -71,16 +71,15 @@ const tooltipStyle = {
   fontWeight: 700,
 };
 
-const monthLabel = (date: Date) =>
-  date.toLocaleString('default', { month: 'short', year: '2-digit' });
+const monthLabel = (key: string) =>
+  new Date(`${key}-01T00:00:00Z`).toLocaleString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' });
 
 const buildCashflow = (transactions: Transaction[]) => {
   const buckets = new Map<string, { name: string; income: number; expenses: number; balance: number }>();
 
   transactions.forEach((tx) => {
-    const date = new Date(tx.date);
-    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-    const current = buckets.get(key) ?? { name: monthLabel(date), income: 0, expenses: 0, balance: 0 };
+    const key = monthKeyOf(tx.date);
+    const current = buckets.get(key) ?? { name: monthLabel(key), income: 0, expenses: 0, balance: 0 };
     if (tx.type === 'INCOME') current.income += tx.amount;
     if (tx.type === 'EXPENSE') current.expenses += tx.amount;
     current.balance = current.income - current.expenses;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { FileText, Undo2 } from 'lucide-react';
 import type { ImportBatch } from '../../types/finance';
-import { formatDate } from '../../utils/formatDate';
+import { formatTimestamp } from '../../utils/formatDate';
 
 interface Props {
   batches: ImportBatch[];
@@ -23,7 +23,7 @@ const ImportHistory: React.FC<Props> = ({ batches, onUndo }) => {
             <div className="min-w-0">
               <p className="truncate text-[13px] font-bold text-white/80">{batch.fileName}</p>
               <p className="text-[11px] text-white/30">
-                {batch.fileType} · {batch.remainingTransactions} transactions · {formatDate(batch.createdAt)}
+                {batch.fileType} · {batch.remainingTransactions} transactions · {formatTimestamp(batch.createdAt)}
               </p>
             </div>
           </div>
