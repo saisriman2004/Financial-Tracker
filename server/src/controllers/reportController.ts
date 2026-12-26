@@ -3,6 +3,7 @@ import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { sendServerError } from '../utils/httpError';
 import { daysInMonthUTC, monthKeyUTC, monthStartUTC, monthYearUTC, monthsBetweenUTC } from '../utils/dates';
+import { countedTransactionsWhere } from '../constants/categories';
 
 const discretionaryCategories = new Set([
   'Entertainment',
@@ -31,6 +32,7 @@ export const getExpenseByCategory = async (req: AuthRequest, res: Response) => {
       where: {
         userId: req.user!.id,
         type: 'EXPENSE',
+        ...countedTransactionsWhere,
       },
     });
 
@@ -53,12 +55,12 @@ export const getExpenseByCategory = async (req: AuthRequest, res: Response) => {
 export const getMonthlyTrends = async (req: AuthRequest, res: Response) => {
   try {
     const transactions = await prisma.transaction.findMany({
-      where: { userId: req.user!.id },
+      where: { userId: req.user!.id, ...countedTransactionsWhere },
       orderBy: { date: 'asc' },
     });
 
     const monthlyData = transactions.reduce((acc: any, curr) => {
-      const monthYear = new Date(curr.date).toLocaleString('default', { month: 'short', year: '2-digit' });
+      const monthYear = new Date(curr.date).toLocaleString('en-US', { month: 'short', year: '2-digit', timeZone: 'UTC' });
       if (!acc[monthYear]) {
         acc[monthYear] = { name: monthYear, income: 0, expense: 0 };
       }
@@ -77,7 +79,7 @@ export const getFinancialIntelligence = async (req: AuthRequest, res: Response) 
   try {
     const [transactions, budgets, goals, holdings] = await Promise.all([
       prisma.transaction.findMany({
-        where: { userId: req.user!.id },
+        where: { userId: req.user!.id, ...countedTransactionsWhere },
         orderBy: { date: 'asc' },
       }),
       prisma.budget.findMany({
