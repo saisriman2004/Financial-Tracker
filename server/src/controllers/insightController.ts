@@ -3,6 +3,7 @@ import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { sendServerError } from '../utils/httpError';
 import { monthStartUTC, monthYearUTC } from '../utils/dates';
+import { countedTransactionsWhere } from '../constants/categories';
 
 type Insight = {
   id: string;
@@ -29,7 +30,7 @@ export const getInsights = async (req: AuthRequest, res: Response) => {
 
     const [transactions, budgets, goals] = await Promise.all([
       prisma.transaction.findMany({
-        where: { userId: req.user!.id },
+        where: { userId: req.user!.id, ...countedTransactionsWhere },
         orderBy: { date: 'desc' },
       }),
       prisma.budget.findMany({
