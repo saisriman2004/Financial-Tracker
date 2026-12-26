@@ -1,17 +1,80 @@
 import { Response } from 'express';
+import { Prisma } from '@prisma/client';
+import { z } from 'zod';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { learnCategory } from '../services/categorization';
 import { sendServerError } from '../utils/httpError';
 import { countedTransactionsWhere } from '../constants/categories';
 
+const listQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).optional(),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+  search: z.string().trim().max(100).optional(),
+  type: z.enum(['INCOME', 'EXPENSE']).optional(),
+  category: z.string().trim().max(60).optional(),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  sort: z.enum(['date_desc', 'date_asc', 'amount_desc', 'amount_asc']).default('date_desc'),
+});
+
+/**
+ * GET /api/transactions
+ * Without `page`: every transaction, newest first (used by charts).
+ * With `page`: one page plus the total, filtered by search/type/category/date range.
+ */
 export const getTransactions = async (req: AuthRequest, res: Response) => {
+  const parsed = listQuerySchema.safeParse(req.query);
+  if (!parsed.success) return res.status(400).json({ message: 'Invalid filters' });
+  const q = parsed.data;
+
   try {
-    const transactions = await prisma.transaction.findMany({
-      where: { userId: req.user!.id },
-      orderBy: { date: 'desc' },
+    if (!q.page) {
+      const transactions = await prisma.transaction.findMany({
+        where: { userId: req.user!.id },
+        orderBy: { date: 'desc' },
+      });
+      return res.status(200).json(transactions);
+    }
+
+    const where: Prisma.TransactionWhereInput = {
+      userId: req.user!.id,
+      ...(q.type && { type: q.type }),
+      ...(q.category && { category: q.category }),
+      ...((q.from || q.to) && {
+        date: {
+          ...(q.from && { gte: new Date(q.from) }),
+          // `to` is inclusive: everything before the next day.
+          ...(q.to && { lt: new Date(new Date(q.to).getTime() + 24 * 60 * 60 * 1000) }),
+        },
+      }),
+      ...(q.search && {
+        OR: [
+          { description: { contains: q.search, mode: 'insensitive' } },
+          { merchant: { contains: q.search, mode: 'insensitive' } },
+          { category: { contains: q.search, mode: 'insensitive' } },
+        ],
+      }),
+    };
+    const [field, direction] = q.sort.split('_') as ['date' | 'amount', 'asc' | 'desc'];
+    const orderBy: Prisma.TransactionOrderByWithRelationInput[] = [{ [field]: direction }, { id: 'asc' }];
+
+    const [items, total, sums] = await Promise.all([
+      prisma.transaction.findMany({ where, orderBy, skip: (q.page - 1) * q.pageSize, take: q.pageSize }),
+      prisma.transaction.count({ where }),
+      prisma.transaction.groupBy({ by: ['type'], where: { AND: [where, countedTransactionsWhere] }, _sum: { amount: true } }),
+    ]);
+    const sumOf = (type: string) => sums.find((s) => s.type === type)?._sum.amount ?? 0;
+
+    res.status(200).json({
+      items,
+      total,
+      page: q.page,
+      pageSize: q.pageSize,
+      totalPages: Math.max(1, Math.ceil(total / q.pageSize)),
+      // Totals of everything matching the filters (transfers excluded), not just this page.
+      totals: { income: sumOf('INCOME'), expenses: sumOf('EXPENSE') },
     });
-    res.status(200).json(transactions);
   } catch (error: any) {
     sendServerError(res, error);
   }
