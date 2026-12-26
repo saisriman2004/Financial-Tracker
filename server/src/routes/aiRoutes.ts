@@ -5,8 +5,8 @@ import { perUserRateLimit } from '../middleware/rateLimit';
 
 const router = express.Router();
 
-const chatLimit = perUserRateLimit({ windowMs: 10 * 60 * 1000, max: 30, name: 'Copilot' });
-const insightLimit = perUserRateLimit({ windowMs: 10 * 60 * 1000, max: 40, name: 'insight' });
+const chatLimit = perUserRateLimit({ windowMs: 10 * 60 * 1000, max: 30, demoMax: 8, name: 'Copilot' });
+const insightLimit = perUserRateLimit({ windowMs: 10 * 60 * 1000, max: 40, demoMax: 15, name: 'insight' });
 
 router.get('/status', protect, getAIStatus);
 router.get('/insights', protect, insightLimit, getMonthlyInsights);
