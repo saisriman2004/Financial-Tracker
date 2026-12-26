@@ -2,7 +2,6 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import { prisma } from '../prisma/client';
 import { generateToken } from '../utils/generateToken';
-import { AuthRequest } from '../middleware/authMiddleware';
 import { sendServerError } from '../utils/httpError';
 import { isClerkEnabled } from '../utils/env';
 import { DEMO_EMAIL } from '../services/demo/demoAccount';
@@ -106,8 +105,4 @@ export const loginUser = async (req: Request, res: Response) => {
       sendServerError(res, error);
     }
   }
-};
-
-export const getMe = async (req: AuthRequest, res: Response) => {
-  res.status(200).json(req.user);
 };
