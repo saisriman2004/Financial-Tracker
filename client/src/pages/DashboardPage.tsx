@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
 import { formatCurrency } from '../utils/formatCurrency';
 import { formatDate, monthKeyOf } from '../utils/formatDate';
+import { countsTowardTotals } from '../utils/totals';
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -78,6 +79,7 @@ const buildCashflow = (transactions: Transaction[]) => {
   const buckets = new Map<string, { name: string; income: number; expenses: number; balance: number }>();
 
   transactions.forEach((tx) => {
+    if (!countsTowardTotals(tx)) return;
     const key = monthKeyOf(tx.date);
     const current = buckets.get(key) ?? { name: monthLabel(key), income: 0, expenses: 0, balance: 0 };
     if (tx.type === 'INCOME') current.income += tx.amount;
