@@ -36,9 +36,10 @@ const BudgetsPage = () => {
     if (!category || !limitAmount) return toast.error('All fields are required');
     try {
       const d = new Date();
-      const payload = { category, limitAmount: parseFloat(limitAmount), month: d.getMonth()+1, year: d.getFullYear() };
-      if (editing) { await api.put(`/budgets/${editing.id}`, payload); toast.success('Budget updated'); }
-      else         { await api.post('/budgets', payload);              toast.success('Budget added');   }
+      const limit = parseFloat(limitAmount);
+      // Editing keeps the budget in its own month; new budgets are for this month.
+      if (editing) { await api.put(`/budgets/${editing.id}`, { category, limitAmount: limit }); toast.success('Budget updated'); }
+      else         { await api.post('/budgets', { category, limitAmount: limit, month: d.getMonth() + 1, year: d.getFullYear() }); toast.success('Budget added'); }
       fetchBudgets(); setIsOpen(false);
     } catch (err: any) { toast.error(err.response?.data?.message || 'Error saving budget'); }
   };
