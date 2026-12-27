@@ -9,6 +9,7 @@ import { errorMessage, financeApi } from '../services/financeApi';
 import { useCategories } from '../hooks/useCategories';
 import { formatCurrency } from '../utils/formatCurrency';
 import type { ImportBatch, ImportPreview, PreviewRow } from '../types/finance';
+import { countsTowardTotals } from '../utils/totals';
 
 type Filter = 'all' | 'review' | 'duplicates' | 'edited';
 
@@ -118,8 +119,8 @@ const ImportPage = () => {
   }, [rows, filter]);
 
   const selected = rows.filter((r) => included.has(r.id));
-  const selectedSpend = selected.filter((r) => r.type === 'EXPENSE' && r.category !== 'Transfers').reduce((s, r) => s + r.amount, 0);
-  const selectedIncome = selected.filter((r) => r.type === 'INCOME' && r.category !== 'Transfers').reduce((s, r) => s + r.amount, 0);
+  const selectedSpend = selected.filter((r) => r.type === 'EXPENSE' && countsTowardTotals(r)).reduce((s, r) => s + r.amount, 0);
+  const selectedIncome = selected.filter((r) => r.type === 'INCOME' && countsTowardTotals(r)).reduce((s, r) => s + r.amount, 0);
 
   const reset = () => { setPreview(null); setRows([]); setIncluded(new Set()); setExtraCategories([]); };
 

@@ -1,30 +1,30 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import {
-  LayoutDashboard, ArrowLeftRight, PiggyBank, Target,
-  Briefcase, Eye, BarChart3, FlaskConical, Settings,
-  LogOut, Menu, X, Bell, Search, Bot, Upload, Sparkles,
-} from 'lucide-react';
+import { Settings, LogOut, Menu, X, Search } from 'lucide-react';
+import { navLinks } from './navLinks';
+import NotificationBell from './NotificationBell';
+import CommandPalette from './CommandPalette';
 
-const navLinks = [
-  { name: 'Dashboard',     path: '/dashboard',    icon: <LayoutDashboard size={18} /> },
-  { name: 'Transactions',  path: '/transactions', icon: <ArrowLeftRight  size={18} /> },
-  { name: 'Import Statements', path: '/import',   icon: <Upload          size={18} /> },
-  { name: 'Spending Insights', path: '/insights', icon: <Sparkles        size={18} /> },
-  { name: 'Budgets',       path: '/budgets',      icon: <PiggyBank       size={18} /> },
-  { name: 'Savings Goals', path: '/goals',        icon: <Target          size={18} /> },
-  { name: 'Portfolio',     path: '/portfolio',    icon: <Briefcase       size={18} /> },
-  { name: 'Watchlist',     path: '/watchlist',    icon: <Eye             size={18} /> },
-  { name: 'Reports',       path: '/reports',      icon: <BarChart3       size={18} /> },
-  { name: 'Money Lab',     path: '/money-lab',    icon: <FlaskConical    size={18} /> },
-  { name: 'Money Copilot', path: '/money-copilot', icon: <Bot            size={18} /> },
-];
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 const Layout = () => {
   const { user, logout } = useAuth();
   const location         = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // Cmd/Ctrl+K opens search from anywhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const initial = user?.name?.charAt(0)?.toUpperCase() || 'U';
 
@@ -139,26 +139,35 @@ const Layout = () => {
             >
               <Menu size={19} />
             </button>
-            <div className="hidden sm:flex items-center gap-2 px-3 py-2 w-60 rounded-xl bg-white/4 border border-white/8 focus-within:border-white/20 transition-colors">
-              <Search size={14} className="text-white/25 flex-shrink-0" />
-              <input
-                type="text"
-                placeholder="Search…"
-                className="bg-transparent border-none outline-none text-[13px] w-full text-white/60 placeholder-white/20"
-              />
-            </div>
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="hidden sm:flex items-center gap-2 px-3 py-2 w-64 rounded-xl bg-white/4 border border-white/8 hover:border-white/16 text-left transition-colors"
+            >
+              <Search size={14} className="text-white/30 flex-shrink-0" />
+              <span className="flex-1 text-[13px] text-white/30">Search…</span>
+              <kbd className="rounded-md border border-white/10 px-1.5 py-0.5 text-[10px] font-bold text-white/35">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Search"
+              className="sm:hidden p-2 rounded-xl text-white/40 hover:text-white/70 hover:bg-white/5 transition-colors"
+            >
+              <Search size={18} />
+            </button>
           </div>
 
           <div className="flex items-center gap-2.5">
-            {/* Notification bell */}
-            <button className="relative p-2.5 rounded-xl text-white/35 hover:text-white/65 hover:bg-white/5 transition-colors">
-              <Bell size={16} />
-              <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-emerald-400/80 border border-[#080808]" />
-            </button>
+            <NotificationBell />
             {/* Avatar */}
-            <div className="w-8 h-8 rounded-full bg-white/12 border border-white/15 text-white font-bold flex items-center justify-center text-[12px]">
+            <Link
+              to="/settings"
+              aria-label="Account settings"
+              className="w-8 h-8 rounded-full bg-white/12 border border-white/15 text-white font-bold flex items-center justify-center text-[12px] hover:border-white/30 transition-colors"
+            >
               {initial}
-            </div>
+            </Link>
           </div>
         </header>
 
@@ -166,6 +175,7 @@ const Layout = () => {
         <main className="flex-1 overflow-y-auto no-scrollbar">
           <Outlet />
         </main>
+        {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
       </div>
     </div>
   );

@@ -1,12 +1,12 @@
 import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
-import { getOptionalStockQuote } from '../services/stockMarketService';
+import { assetKindOf, getOptionalStockQuote } from '../services/stockMarketService';
 import { sendServerError } from '../utils/httpError';
 
-const safeStockQuote = async (symbol: string) => {
+const safeStockQuote = async (symbol: string, assetType?: string | null) => {
   try {
-    return await getOptionalStockQuote(symbol);
+    return await getOptionalStockQuote(symbol, assetKindOf(assetType));
   } catch {
     return null;
   }
@@ -20,7 +20,7 @@ export const getPortfolio = async (req: AuthRequest, res: Response) => {
 
     const updatedHoldings = await Promise.all(
       holdings.map(async (holding) => {
-        const quote = await safeStockQuote(holding.symbol);
+        const quote = await safeStockQuote(holding.symbol, holding.assetType);
         const currentPrice = quote?.price ?? holding.currentPrice ?? holding.averageBuyPrice;
         if (quote && quote.price !== holding.currentPrice) {
           await prisma.portfolioHolding.update({
@@ -64,7 +64,7 @@ export const addHolding = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ message: 'Average buy price must be zero or greater' });
     }
 
-    const quote = await safeStockQuote(symbol);
+    const quote = await safeStockQuote(symbol, assetType);
     const currentPrice = quote?.price ?? parsedAverageBuyPrice;
 
     const holding = await prisma.portfolioHolding.create({
@@ -113,7 +113,7 @@ export const deleteHolding = async (req: AuthRequest, res: Response) => {
         type: 'SELL',
         symbol: holding.symbol,
         quantity: holding.quantity,
-        price: (await safeStockQuote(holding.symbol))?.price ?? holding.currentPrice,
+        price: (await safeStockQuote(holding.symbol, holding.assetType))?.price ?? holding.currentPrice,
         date: new Date(),
       }
     });

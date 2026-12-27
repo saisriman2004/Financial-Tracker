@@ -81,7 +81,42 @@ export const getStockProviderStatus = () => {
   };
 };
 
-export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
+// Crypto is priced with the exchange-rate endpoint (BTC → USD), never as a stock ticker.
+const fetchAlphaVantageCryptoQuote = async (symbol: string, apiKey: string) => {
+  const url = new URL('https://www.alphavantage.co/query');
+  url.searchParams.set('function', 'CURRENCY_EXCHANGE_RATE');
+  url.searchParams.set('from_currency', symbol);
+  url.searchParams.set('to_currency', 'USD');
+  url.searchParams.set('apikey', apiKey);
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error('Crypto quote provider request failed');
+  }
+
+  const data = (await response.json()) as {
+    'Realtime Currency Exchange Rate'?: { '5. Exchange Rate'?: string };
+    Note?: string;
+    Information?: string;
+    'Error Message'?: string;
+  };
+  if (data.Note || data.Information || data['Error Message']) {
+    throw new Error(data.Note || data.Information || data['Error Message']);
+  }
+  const price = Number(data['Realtime Currency Exchange Rate']?.['5. Exchange Rate']);
+  if (!Number.isFinite(price) || price <= 0) {
+    throw new Error('Crypto quote provider returned no price for this symbol');
+  }
+  return price;
+};
+
+export type AssetKind = 'STOCK' | 'CRYPTO';
+
+/** Crypto assets are priced differently; everything else (stocks, ETFs) uses stock quotes. */
+export const assetKindOf = (assetType?: string | null): AssetKind =>
+  String(assetType || '').toUpperCase() === 'CRYPTO' ? 'CRYPTO' : 'STOCK';
+
+export const getStockQuote = async (symbol: string, kind: AssetKind = 'STOCK'): Promise<QuoteResult> => {
   const normalized = normalizeSymbol(symbol);
   const provider = getProvider();
   const apiKey = getApiKey();
@@ -108,11 +143,13 @@ export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
     throw new Error(`Unsupported stock API provider: ${provider}`);
   }
 
+  // Separate cache entries so a stock and a coin with the same ticker never collide.
+  const cacheSymbol = kind === 'CRYPTO' ? `CRYPTO:${normalized}` : normalized;
   const cached = await prisma.stockQuoteCache.findUnique({
     where: {
       provider_symbol: {
         provider,
-        symbol: normalized,
+        symbol: cacheSymbol,
       },
     },
   });
@@ -129,7 +166,10 @@ export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
     };
   }
 
-  const price = await fetchAlphaVantageQuote(normalized, apiKey);
+  const price =
+    kind === 'CRYPTO'
+      ? await fetchAlphaVantageCryptoQuote(normalized, apiKey)
+      : await fetchAlphaVantageQuote(normalized, apiKey);
   const quote: Extract<QuoteResult, { enabled: true }> = {
     enabled: true,
     symbol: normalized,
@@ -144,7 +184,7 @@ export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
     where: {
       provider_symbol: {
         provider,
-        symbol: normalized,
+        symbol: cacheSymbol,
       },
     },
     update: {
@@ -154,7 +194,7 @@ export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
     },
     create: {
       provider,
-      symbol: normalized,
+      symbol: cacheSymbol,
       price,
       currency: quote.currency,
       fetchedAt: now,
@@ -164,12 +204,12 @@ export const getStockQuote = async (symbol: string): Promise<QuoteResult> => {
   return quote;
 };
 
-export const getOptionalStockPrice = async (symbol: string) => {
-  const quote = await getStockQuote(symbol);
+export const getOptionalStockPrice = async (symbol: string, kind: AssetKind = 'STOCK') => {
+  const quote = await getStockQuote(symbol, kind);
   return quote.enabled ? quote.price : null;
 };
 
-export const getOptionalStockQuote = async (symbol: string) => {
-  const quote = await getStockQuote(symbol);
+export const getOptionalStockQuote = async (symbol: string, kind: AssetKind = 'STOCK') => {
+  const quote = await getStockQuote(symbol, kind);
   return quote.enabled ? quote : null;
 };

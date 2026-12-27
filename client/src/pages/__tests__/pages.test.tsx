@@ -70,55 +70,72 @@ describe('public pages', () => {
   });
 });
 
+const emptyMonth = (month: string) => ({
+  month,
+  totals: { month, income: 0, expenses: 0, net: 0, savingsRate: null, transactionCount: 0 },
+  previous: { month, income: 0, expenses: 0, net: 0, savingsRate: null, transactionCount: 0 },
+  changeVsPrevious: { expenses: null, income: null },
+  categories: [],
+  daily: [],
+  topMerchants: [],
+  recurring: { items: [], monthlyTotal: 0 },
+  largestExpenses: [],
+  trend: [],
+});
+
+const mockDashboard = (overrides: Record<string, unknown> = {}) => {
+  mockedApi.get.mockImplementation((url: string) => {
+    if (url in overrides) return Promise.resolve({ data: overrides[url] });
+    if (url === '/analytics/monthly') return Promise.resolve({ data: emptyMonth('2026-12') });
+    if (url === '/budgets/progress') return Promise.resolve({ data: [] });
+    if (url.startsWith('/transactions?page=1')) return Promise.resolve({ data: { items: [], total: 0 } });
+    if (url === '/portfolio/holdings') return Promise.resolve({ data: [] });
+    if (url === '/goals') return Promise.resolve({ data: [] });
+    return Promise.reject(new Error(`Unexpected URL: ${url}`));
+  });
+};
+
 describe('dashboard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
   });
 
-  it('renders empty states for a new user', async () => {
-    mockedApi.get.mockImplementation((url: string) => {
-      if (url === '/transactions/summary') return Promise.resolve({ data: { income: 0, expenses: 0, balance: 0 } });
-      if (url === '/transactions') return Promise.resolve({ data: [] });
-      if (url === '/portfolio/holdings') return Promise.resolve({ data: [] });
-      if (url === '/insights') return Promise.resolve({ data: [] });
-      return Promise.reject(new Error(`Unexpected URL: ${url}`));
-    });
-
+  it('guides a new user through getting set up', async () => {
+    mockDashboard();
     renderWithAuth(<DashboardPage />);
 
-    expect(await screen.findByText('No financial activity yet')).toBeInTheDocument();
+    expect(await screen.findByText('Get set up')).toBeInTheDocument();
+    expect(screen.getByText('0 of 3 done. A few minutes now makes every number below useful.')).toBeInTheDocument();
+    expect(screen.getByText('Import a bank statement')).toBeInTheDocument();
     expect(screen.getByText('No transactions yet')).toBeInTheDocument();
+    expect(screen.getByText('No budgets yet')).toBeInTheDocument();
     expect(screen.getByText('No portfolio assets yet')).toBeInTheDocument();
     expect(screen.getAllByText('$0.00').length).toBeGreaterThan(0);
   });
 
-  it('renders transaction data from the API', async () => {
-    mockedApi.get.mockImplementation((url: string) => {
-      if (url === '/transactions/summary') return Promise.resolve({ data: { income: 500, expenses: 125.75, balance: 374.25 } });
-      if (url === '/transactions') {
-        return Promise.resolve({
-          data: [
-            {
-              id: 'tx-1',
-              type: 'EXPENSE',
-              amount: 125.75,
-              category: 'Food',
-              description: 'Groceries',
-              date: '2026-06-11T00:00:00.000Z',
-            },
-          ],
-        });
-      }
-      if (url === '/portfolio/holdings') return Promise.resolve({ data: [] });
-      if (url === '/insights') return Promise.resolve({ data: [] });
-      return Promise.reject(new Error(`Unexpected URL: ${url}`));
+  it("shows this month's numbers, budgets and recent activity", async () => {
+    const month = emptyMonth('2026-12');
+    mockDashboard({
+      '/analytics/monthly': {
+        ...month,
+        totals: { ...month.totals, income: 500, expenses: 125.75, net: 374.25, savingsRate: 74.85, transactionCount: 2 },
+        changeVsPrevious: { expenses: -20, income: null },
+        categories: [{ category: 'Food', amount: 125.75, count: 1, share: 100, previousAmount: 0, average3: 0, changeVsPrevious: null, changeVsAverage: null }],
+      },
+      '/budgets/progress': [{ id: 'b1', category: 'Food', limitAmount: 100, spent: 125.75, usagePercentage: 125.75 }],
+      '/transactions?page=1&pageSize=6': {
+        total: 1,
+        items: [{ id: 'tx-1', type: 'EXPENSE', amount: 125.75, category: 'Food', description: 'Groceries', merchant: null, date: '2026-06-11T00:00:00.000Z', source: 'MANUAL', categorySource: null, isRecurring: false }],
+      },
     });
-
     renderWithAuth(<DashboardPage />);
 
     expect(await screen.findByText('Groceries')).toBeInTheDocument();
-    expect(screen.getByText('Food')).toBeInTheDocument();
-    expect(screen.getByText('-$125.75')).toBeInTheDocument();
-    expect(screen.getAllByText('$374.25').length).toBeGreaterThan(0);
+    expect(screen.getByText('$374.25')).toBeInTheDocument();
+    expect(screen.getByText('20% less than last month')).toBeInTheDocument();
+    expect(screen.getByText('1 over the limit')).toBeInTheDocument();
+    expect(screen.getByText('Over by $25.75')).toBeInTheDocument();
+    expect(screen.getByText('Jun 11, 2026 · Food')).toBeInTheDocument();
   });
 });

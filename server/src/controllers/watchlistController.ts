@@ -1,12 +1,12 @@
 import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
-import { getOptionalStockQuote } from '../services/stockMarketService';
+import { assetKindOf, getOptionalStockQuote } from '../services/stockMarketService';
 import { sendServerError } from '../utils/httpError';
 
-const safeStockQuote = async (symbol: string) => {
+const safeStockQuote = async (symbol: string, assetType?: string | null) => {
   try {
-    return await getOptionalStockQuote(symbol);
+    return await getOptionalStockQuote(symbol, assetKindOf(assetType));
   } catch {
     return null;
   }
@@ -20,7 +20,7 @@ export const getWatchlist = async (req: AuthRequest, res: Response) => {
 
     const updatedItems = await Promise.all(
       watchlistItems.map(async (item) => {
-        const quote = await safeStockQuote(item.symbol);
+        const quote = await safeStockQuote(item.symbol, item.assetType);
         const currentPrice = quote?.price ?? item.currentPrice;
         if (quote && quote.price !== item.currentPrice) {
           await prisma.watchlistItem.update({
@@ -61,7 +61,7 @@ export const addWatchlistItem = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ message: 'Target price must be zero or greater' });
     }
 
-    const quote = await safeStockQuote(symbol);
+    const quote = await safeStockQuote(symbol, assetType);
     const currentPrice = quote?.price ?? targetPrice ?? 0;
 
     const item = await prisma.watchlistItem.create({

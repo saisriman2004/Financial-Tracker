@@ -6,6 +6,7 @@ import { detectFileType, parseStatement } from '../services/statements';
 import { findDuplicates } from '../services/statements/duplicates';
 import { categorizeForUser, learnCategory } from '../services/categorization';
 import { isAIEnabled } from '../utils/env';
+import { DEMO_EMAIL } from '../services/demo/demoAccount';
 import { sendServerError } from '../utils/httpError';
 
 const MAX_ROWS = 5000;
@@ -34,7 +35,9 @@ export const previewImport = async (req: AuthRequest, res: Response) => {
 
   try {
     const userId = req.user!.id;
-    const { rows, aiUsed, aiError } = await categorizeForUser(userId, parsed.rows);
+    // The public demo account never spends OpenAI credits on uploads.
+    const isDemo = req.user!.email === DEMO_EMAIL;
+    const { rows, aiUsed, aiError } = await categorizeForUser(userId, parsed.rows, { allowAI: !isDemo });
 
     const dates = rows.map((r) => r.date).sort();
     const existing = await prisma.transaction.findMany({
@@ -45,6 +48,7 @@ export const previewImport = async (req: AuthRequest, res: Response) => {
 
     const warnings = [...parsed.warnings];
     if (!isAIEnabled()) warnings.push('AI is not configured, so categories come from your rules and keyword matching.');
+    else if (isDemo) warnings.push('The demo account uses rules and keyword matching. Create a free account for AI categorization.');
     if (aiError) warnings.push(`AI categorization failed (${aiError}); keyword matching was used instead.`);
 
     res.status(200).json({

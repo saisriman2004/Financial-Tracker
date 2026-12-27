@@ -50,10 +50,11 @@ const VARIABLE = [
 export const buildDemoTransactions = (today = new Date()): DemoTx[] => {
   const rows: DemoTx[] = [];
   for (let back = 3; back >= 0; back--) {
-    const year = today.getFullYear();
-    const month = today.getMonth() - back;
-    const lastDay = new Date(year, month + 1, 0).getDate();
-    const at = (day: number) => new Date(year, month, Math.min(day, lastDay), 12);
+    const year = today.getUTCFullYear();
+    const month = today.getUTCMonth() - back;
+    const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    // Calendar days are stored as UTC midnight, like every other transaction.
+    const at = (day: number) => new Date(Date.UTC(year, month, Math.min(day, lastDay)));
     const keep = (d: Date) => d <= today;
 
     for (const r of RECURRING) {
@@ -101,8 +102,8 @@ export const buildDemoTransactions = (today = new Date()): DemoTx[] => {
 
 /** Replace all of the demo user's data with fresh sample data. */
 export const seedDemoData = async (prisma: PrismaClient, userId: string, today = new Date()) => {
-  const month = today.getMonth() + 1;
-  const year = today.getFullYear();
+  const month = today.getUTCMonth() + 1;
+  const year = today.getUTCFullYear();
 
   await prisma.$transaction([
     prisma.transaction.deleteMany({ where: { userId } }),
@@ -125,7 +126,7 @@ export const seedDemoData = async (prisma: PrismaClient, userId: string, today =
     prisma.savingsGoal.createMany({
       data: [
         { userId, title: 'Emergency Fund', targetAmount: 10000, currentAmount: 4500 },
-        { userId, title: 'Vacation to Japan', targetAmount: 5000, currentAmount: 1200, deadline: new Date(year + 1, 5, 1) },
+        { userId, title: 'Vacation to Japan', targetAmount: 5000, currentAmount: 1200, deadline: new Date(Date.UTC(year + 1, 5, 1)) },
       ],
     }),
     prisma.portfolioHolding.createMany({
@@ -164,7 +165,7 @@ export const shouldEnsureDemoAccount = () => process.env.DEMO_ACCOUNT !== 'false
 export const ensureDemoAccount = async (prisma: PrismaClient) => {
   try {
     const existing = await prisma.user.findUnique({ where: { email: DEMO_EMAIL } });
-    const passwordOk = existing ? await bcrypt.compare(DEMO_PASSWORD, existing.passwordHash) : false;
+    const passwordOk = existing?.passwordHash ? await bcrypt.compare(DEMO_PASSWORD, existing.passwordHash) : false;
     const userId = existing && passwordOk ? existing.id : await upsertDemoUser(prisma);
 
     const recentCutoff = new Date(Date.now() - 45 * 24 * 60 * 60 * 1000);

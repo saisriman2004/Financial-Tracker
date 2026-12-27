@@ -12,5 +12,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     globals: true,
+    // Tests cover the built-in login; a real Clerk key in .env must not switch them to Clerk.
+    env: {
+      VITE_CLERK_PUBLISHABLE_KEY: '',
+    },
   },
 })

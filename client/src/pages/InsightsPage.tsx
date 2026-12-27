@@ -12,8 +12,9 @@ import TrendChart from '../components/insights/TrendChart';
 import CategoryDrawer from '../components/insights/CategoryDrawer';
 import { RecurringCharges, TopMerchants } from '../components/insights/MerchantLists';
 import { money, monthLabel } from '../components/insights/chartTheme';
+import { currentMonthKey } from '../utils/formatDate';
 
-const currentMonth = () => new Date().toISOString().slice(0, 7);
+const currentMonth = () => currentMonthKey();
 
 const Tile: React.FC<{ label: string; value: string; change?: number | null; goodWhenUp?: boolean; hint?: string }> = ({
   label, value, change, goodWhenUp = false, hint,

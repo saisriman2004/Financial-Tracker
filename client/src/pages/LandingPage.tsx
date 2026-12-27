@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import {
-  ArrowUpRight, BarChart3, PiggyBank, Briefcase, Activity,
+  ArrowUpRight, BarChart3, Briefcase, Activity,
   Sparkles, ShieldCheck, ChevronRight, TrendingUp, Zap, Lock,
-  Globe, FlaskConical, Target, ArrowDown, Check, Star,
+  Globe, FlaskConical, Target, ArrowDown, Check,
 } from 'lucide-react';
 
 /* ── Scroll-reveal hook ─────────────────────────────────────── */
@@ -24,23 +24,6 @@ function useInView(threshold = 0.12) {
   return { ref, inView };
 }
 
-/* ── Animated counter ───────────────────────────────────────── */
-function Counter({ target, suffix = '' }: { target: number; suffix?: string }) {
-  const { ref, inView } = useInView(0.5);
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (!inView) return;
-    let cur = 0;
-    const inc = target / (1400 / 16);
-    const t = setInterval(() => {
-      cur += inc;
-      if (cur >= target) { setValue(target); clearInterval(t); }
-      else setValue(Math.floor(cur));
-    }, 16);
-    return () => clearInterval(t);
-  }, [inView, target]);
-  return <span ref={ref}>{value.toLocaleString()}{suffix}</span>;
-}
 
 /* ── Section reveal wrapper ─────────────────────────────────── */
 function Section({ children, className = '' }: {
@@ -77,32 +60,34 @@ const LandingPage = () => {
 
   /* ── Data ── */
   const features = [
-    { name: 'Smart Expense Tracking', desc: 'Log and categorize every transaction in real time. Know exactly where every dollar goes.', icon: <BarChart3 size={18} />, tag: 'Real-time' },
-    { name: 'Intelligent Budgets', desc: 'Adaptive monthly limits that surface overspending before it happens.', icon: <ShieldCheck size={18} />, tag: 'Adaptive' },
-    { name: 'Savings Autopilot', desc: 'Set targets with deadlines. Watch progress compound month over month.', icon: <PiggyBank size={18} />, tag: 'Goals' },
-    { name: 'Portfolio Command', desc: 'Stocks, ETFs, and crypto unified. Track performance, manage risk, grow wealth.', icon: <Briefcase size={18} />, tag: 'Unified' },
-    { name: 'Money Lab AI', desc: 'Financial forecasting engine. Detects leaks, predicts balances, simulates decisions.', icon: <FlaskConical size={18} />, tag: 'AI' },
-    { name: 'Advanced Reports', desc: 'Visual breakdowns by category and trend. Raw data turned into clear stories.', icon: <Activity size={18} />, tag: 'Analytics' },
+    { name: 'Statement Import', desc: 'Drop in a CSV, Excel or PDF statement from any bank. Review every row before anything is saved.', icon: <Activity size={18} />, tag: 'CSV · XLSX · PDF' },
+    { name: 'Categories That Learn You', desc: 'Fix a category once and FinTrack remembers that merchant forever. Your choices always beat the AI.', icon: <Zap size={18} />, tag: 'Personal' },
+    { name: 'Spending Insights', desc: 'See where the month went: category breakdown, pacing against last month, recurring bills and trends.', icon: <BarChart3 size={18} />, tag: 'Monthly' },
+    { name: 'Money Copilot', desc: 'Ask questions in plain English. Answers come from your own transactions, with the numbers shown.', icon: <FlaskConical size={18} />, tag: 'AI' },
+    { name: 'Budgets & Alerts', desc: 'Monthly limits per category, with a heads-up at 80%, bill reminders and unusual-charge alerts.', icon: <ShieldCheck size={18} />, tag: 'Alerts' },
+    { name: 'Goals & Portfolio', desc: 'Savings goals with deadlines, plus stocks, ETFs and crypto in one place.', icon: <Briefcase size={18} />, tag: 'Wealth' },
   ];
 
   const steps = [
-    { n: '01', title: 'Create account', desc: 'Sign up in seconds. No card required.', icon: <Lock size={18} /> },
-    { n: '02', title: 'Log finances', desc: 'Add transactions, budgets, goals, and investments.', icon: <Zap size={18} /> },
-    { n: '03', title: 'Get insights', desc: 'Money Lab surfaces patterns and opportunities instantly.', icon: <FlaskConical size={18} /> },
-    { n: '04', title: 'Grow wealth', desc: 'Follow recommendations. Hit goals. Watch your score rise.', icon: <TrendingUp size={18} /> },
+    { n: '01', title: 'Create an account', desc: 'Free to start. No card required.', icon: <Lock size={18} /> },
+    { n: '02', title: 'Import a statement', desc: 'Months of history in one upload, categorized automatically.', icon: <Zap size={18} /> },
+    { n: '03', title: 'Teach it once', desc: 'Correct a few categories. Similar transactions follow.', icon: <FlaskConical size={18} /> },
+    { n: '04', title: 'Stay ahead', desc: 'Insights, budgets and alerts keep you on track every month.', icon: <TrendingUp size={18} /> },
   ];
 
-  const testimonials = [
-    { q: 'FinTrack Pro changed how I think about money. The forecasts are genuinely eye-opening.', name: 'Sarah K.', role: 'Software Engineer', av: 'SK' },
-    { q: "Finally a finance app that doesn't feel like a spreadsheet. The design is exceptional.", name: 'Marcus T.', role: 'Product Manager', av: 'MT' },
-    { q: 'I hit my down-payment goal 3 months early. The savings autopilot is a game changer.', name: 'Priya R.', role: 'Designer', av: 'PR' },
+  // Promises we can keep: how FinTrack handles your data.
+  const principles = [
+    { title: 'Statements are never stored', desc: 'Files are read in memory to pull out transactions, then discarded. Only the rows you approve are saved.', icon: <Lock size={18} /> },
+    { title: 'Your data, your call', desc: 'Export everything as a file whenever you like, or delete your account and all of its data in one step.', icon: <ShieldCheck size={18} /> },
+    { title: 'AI sees only what it needs', desc: 'Categorization uses transaction descriptions and amounts. Insights use monthly totals. Never your name or email.', icon: <Zap size={18} /> },
   ];
 
+  // Facts about the product, not vanity metrics.
   const stats = [
-    { val: 50000, suf: '+', label: 'Active users', raw: null },
-    { val: 2,     suf: 'B+', label: 'Transactions', raw: '$2B+' },
-    { val: 98,    suf: '%', label: 'Satisfaction', raw: null },
-    { val: 4,     suf: '.9 / 5', label: 'Average rating', raw: null },
+    { label: 'Statement formats', raw: '3' },
+    { label: 'Files kept after import', raw: '0' },
+    { label: 'To export all your data', raw: '1 click' },
+    { label: 'Cost to start', raw: '$0' },
   ];
 
   return (
@@ -131,7 +116,7 @@ const LandingPage = () => {
 
           {/* Desktop links */}
           <div className="hidden md:flex items-center gap-8">
-            {['#features','#how-it-works','#testimonials'].map((href, i) => (
+            {['#features','#how-it-works','#privacy'].map((href, i) => (
               <a key={href} href={href} className="text-[13px] font-semibold text-white/50 hover:text-white transition-colors">
                 {['Features','How it works','Reviews'][i]}
               </a>
@@ -165,7 +150,7 @@ const LandingPage = () => {
         {/* Mobile menu */}
         <div className={`md:hidden overflow-hidden transition-all duration-300 ${mobileOpen ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0'}`}>
           <div className="px-6 pb-6 pt-4 flex flex-col gap-4 bg-[#080808]/98 border-t border-white/6">
-            {[['#features','Features'],['#how-it-works','How it works'],['#testimonials','Reviews']].map(([href,label]) => (
+            {[['#features','Features'],['#how-it-works','How it works'],['#privacy','Privacy']].map(([href,label]) => (
               <a key={href} href={href} className="text-[14px] font-semibold text-white/60 hover:text-white" onClick={() => setMobileOpen(false)}>{label}</a>
             ))}
             <Divider />
@@ -295,7 +280,7 @@ const LandingPage = () => {
             {stats.map((s, i) => (
               <Section key={i} className="text-center">
                 <p className="text-4xl md:text-5xl font-black text-white tracking-tight">
-                  {s.raw ? s.raw : <Counter target={s.val} suffix={s.suf} />}
+                  {s.raw}
                 </p>
                 <p className="text-[12px] font-semibold text-white/30 mt-2 uppercase tracking-wider">{s.label}</p>
               </Section>
@@ -464,39 +449,27 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* ══════════════════ TESTIMONIALS ══════════════════ */}
-      <section id="testimonials" className="relative z-10">
+      {/* ══════════════════ PRIVACY ══════════════════ */}
+      <section id="privacy" className="relative z-10">
         <Divider />
         <div className="py-28 px-6 md:px-10">
           <div className="max-w-7xl mx-auto">
             <Section className="text-center mb-16">
-              <p className="text-[11px] font-bold text-white/30 tracking-[0.25em] uppercase mb-5">Real results</p>
+              <p className="text-[11px] font-bold text-white/30 tracking-[0.25em] uppercase mb-5">Privacy by design</p>
               <h2 className="text-4xl md:text-5xl font-black tracking-tighter">
-                Loved by people who
+                Your money is personal.
                 <br />
-                <span className="gradient-text">take money seriously</span>
+                <span className="gradient-text">We treat it that way.</span>
               </h2>
             </Section>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {testimonials.map((t, i) => (
-                <Section key={i}>
+              {principles.map((p) => (
+                <Section key={p.title}>
                   <div className="h-full rounded-2xl border border-white/7 bg-white/[0.025] p-7 card-hover flex flex-col">
-                    <div className="flex gap-0.5 mb-5">
-                      {[0,1,2,3,4].map(s => (
-                        <Star key={s} size={13} className="text-white/40 fill-white/40" />
-                      ))}
-                    </div>
-                    <p className="text-[14px] text-white/55 leading-relaxed flex-1 mb-6">"{t.q}"</p>
-                    <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-white/10 border border-white/12 text-white font-bold flex items-center justify-center text-[12px] flex-shrink-0">
-                        {t.av}
-                      </div>
-                      <div>
-                        <p className="text-[13px] font-bold text-white">{t.name}</p>
-                        <p className="text-[12px] text-white/35 font-medium">{t.role}</p>
-                      </div>
-                    </div>
+                    <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/60">{p.icon}</div>
+                    <p className="text-[16px] font-bold text-white mb-2">{p.title}</p>
+                    <p className="text-[14px] text-white/45 leading-relaxed">{p.desc}</p>
                   </div>
                 </Section>
               ))}
@@ -514,7 +487,7 @@ const LandingPage = () => {
         <Section className="relative text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/12 bg-white/4 text-[11px] font-bold text-white/50 tracking-[0.12em] uppercase mb-10">
             <Globe size={11} />
-            Join 50,000+ users worldwide
+            Free to start · No card required
           </div>
           <h2 className="text-5xl md:text-7xl font-black tracking-tighter leading-tight mb-6">
             Ready to amplify
@@ -548,7 +521,7 @@ const LandingPage = () => {
             <span className="text-[14px] font-extrabold text-white/70">FinTrack Pro</span>
           </Link>
           <div className="flex items-center gap-7">
-            {[['#features','Features'],['#how-it-works','How it works'],['#testimonials','Reviews']].map(([h,l]) => (
+            {[['#features','Features'],['#how-it-works','How it works'],['#privacy','Privacy']].map(([h,l]) => (
               <a key={h} href={h} className="text-[12px] font-semibold text-white/30 hover:text-white/60 transition-colors">{l}</a>
             ))}
             <Link to="/login"  className="text-[12px] font-semibold text-white/30 hover:text-white/60 transition-colors">Sign in</Link>

@@ -2,6 +2,8 @@ import { Response } from 'express';
 import { prisma } from '../prisma/client';
 import { AuthRequest } from '../middleware/authMiddleware';
 import { sendServerError } from '../utils/httpError';
+import { monthStartUTC, monthYearUTC } from '../utils/dates';
+import { countedTransactionsWhere } from '../constants/categories';
 
 type Insight = {
   id: string;
@@ -12,7 +14,7 @@ type Insight = {
   value?: number | null;
 };
 
-const startOfMonth = (date: Date, offset = 0) => new Date(date.getFullYear(), date.getMonth() + offset, 1);
+const startOfMonth = monthStartUTC;
 
 const percentChange = (current: number, previous: number) => {
   if (previous === 0) return current > 0 ? 100 : 0;
@@ -28,11 +30,11 @@ export const getInsights = async (req: AuthRequest, res: Response) => {
 
     const [transactions, budgets, goals] = await Promise.all([
       prisma.transaction.findMany({
-        where: { userId: req.user!.id },
+        where: { userId: req.user!.id, ...countedTransactionsWhere },
         orderBy: { date: 'desc' },
       }),
       prisma.budget.findMany({
-        where: { userId: req.user!.id, month: now.getMonth() + 1, year: now.getFullYear() },
+        where: { userId: req.user!.id, ...monthYearUTC(now) },
       }),
       prisma.savingsGoal.findMany({
         where: { userId: req.user!.id },

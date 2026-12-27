@@ -24,9 +24,10 @@ export const loadUserProfile = async (userId: string) => {
   return buildProfile(rules, history);
 };
 
-export const categorizeForUser = async (userId: string, rows: ParsedRow[]) => {
+export const categorizeForUser = async (userId: string, rows: ParsedRow[], options: { allowAI?: boolean } = {}) => {
   const profile = await loadUserProfile(userId);
-  return categorizeRows(rows, profile, isAIEnabled() ? categorizeWithAI : null);
+  const useAI = isAIEnabled() && options.allowAI !== false;
+  return categorizeRows(rows, profile, useAI ? categorizeWithAI : null);
 };
 
 /**

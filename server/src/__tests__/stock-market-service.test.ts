@@ -85,4 +85,27 @@ describe('stockMarketService', () => {
       create: expect.objectContaining({ symbol: 'MSFT', price: 192.34 }),
     }));
   });
+
+  it('prices crypto with the exchange-rate endpoint, cached apart from stocks', async () => {
+    process.env.STOCK_API_PROVIDER = 'alphavantage';
+    process.env.STOCK_API_KEY = 'test-key';
+    findUnique.mockResolvedValue(null);
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ 'Realtime Currency Exchange Rate': { '5. Exchange Rate': '68500.25' } }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { getStockQuote } = await import('../services/stockMarketService');
+    const quote = await getStockQuote('btc', 'CRYPTO');
+
+    expect(quote).toMatchObject({ enabled: true, symbol: 'BTC', price: 68500.25 });
+    const url = fetchMock.mock.calls[0][0] as URL;
+    expect(url.searchParams.get('function')).toBe('CURRENCY_EXCHANGE_RATE');
+    expect(url.searchParams.get('from_currency')).toBe('BTC');
+    expect(findUnique).toHaveBeenCalledWith({ where: { provider_symbol: { provider: 'alphavantage', symbol: 'CRYPTO:BTC' } } });
+    expect(upsert).toHaveBeenCalledWith(expect.objectContaining({
+      create: expect.objectContaining({ symbol: 'CRYPTO:BTC', price: 68500.25 }),
+    }));
+  });
 });

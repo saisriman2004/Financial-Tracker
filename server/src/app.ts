@@ -14,6 +14,7 @@ import importRoutes from './routes/importRoutes';
 import categoryRoutes from './routes/categoryRoutes';
 import analyticsRoutes from './routes/analyticsRoutes';
 import aiRoutes from './routes/aiRoutes';
+import notificationRoutes from './routes/notificationRoutes';
 import { errorHandler } from './middleware/errorMiddleware';
 import { getAllowedOrigins, isAIEnabled, isProduction } from './utils/env';
 import { prisma } from './prisma/client';
@@ -49,6 +50,7 @@ app.use('/api/insights', insightRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 app.get('/', (req, res) => {
   res.send('FinTrack Pro API is running...');
